@@ -952,7 +952,7 @@ mod tests {
 			.await
 			.unwrap();
 		ext.execute_with(|| {
-			sp_core::crypto::set_default_ss58_version(1u8.into());
+			sp_core::crypto::set_default_cc58_version(1u8.into());
 			super::enable_dot_preset(true);
 
 			// prepare all snapshot in EPMB pallet.

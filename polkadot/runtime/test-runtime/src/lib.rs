@@ -147,7 +147,7 @@ sp_api::decl_runtime_apis! {
 
 parameter_types! {
 	pub const Version: RuntimeVersion = VERSION;
-	pub const SS58Prefix: u8 = 42;
+	pub const CC58Prefix: u8 = 42;
 	/// Maximum length of a relay-chain block is up to 10 MiB.
 	pub BlockLength: frame_system::limits::BlockLength =
 		frame_system::limits::BlockLength::builder()
@@ -171,7 +171,7 @@ impl frame_system::Config for Runtime {
 	type BlockHashCount = BlockHashCount;
 	type Version = Version;
 	type AccountData = pallet_balances::AccountData<Balance>;
-	type SS58Prefix = SS58Prefix;
+	type CC58Prefix = CC58Prefix;
 	type MaxConsumers = frame_support::traits::ConstU32<16>;
 }
 

@@ -171,7 +171,7 @@ pub mod tests {
 		// type OnNewAccount = ();
 		// type OnKilledAccount = ();
 		// type SystemWeightInfo = ();
-		// type SS58Prefix = ();
+		// type CC58Prefix = ();
 		// type Version = ();
 		// type BlockWeights = ();
 		// type BlockLength = ();
@@ -189,7 +189,7 @@ pub mod tests {
 		// type PalletInfo = PalletInfo;
 
 		// you could still overwrite any of them if desired.
-		type SS58Prefix = frame_support::traits::ConstU16<456>;
+		type CC58Prefix = frame_support::traits::ConstU16<456>;
 	}
 
 	parameter_types! {

@@ -49,7 +49,7 @@ frame_support::construct_runtime!(
 );
 
 parameter_types! {
-	pub const SS58Prefix: u8 = 42;
+	pub const CC58Prefix: u8 = 42;
 }
 
 type AccountId = u64;
@@ -75,7 +75,7 @@ impl frame_system::Config for Test {
 	type OnNewAccount = ();
 	type OnKilledAccount = ();
 	type SystemWeightInfo = ();
-	type SS58Prefix = SS58Prefix;
+	type CC58Prefix = CC58Prefix;
 	type OnSetCode = cumulus_pallet_parachain_system::ParachainSetCode<Test>;
 	type MaxConsumers = frame_support::traits::ConstU32<16>;
 }

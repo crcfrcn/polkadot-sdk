@@ -23,7 +23,7 @@ use crate::{
 };
 use clap::Parser;
 use rand::{rngs::OsRng, RngCore};
-use sp_core::crypto::{unwrap_or_default_ss58_version, Ss58AddressFormat, Ss58Codec};
+use sp_core::crypto::{unwrap_or_default_cc58_version, Cc58AddressFormat, Cc58Codec};
 use sp_runtime::traits::IdentifyAccount;
 use utils::print_from_uri;
 
@@ -55,7 +55,7 @@ impl VanityCmd {
 			self.crypto_scheme.scheme,
 			generate_key(
 				&self.pattern,
-				unwrap_or_default_ss58_version(self.network_scheme.network)
+				unwrap_or_default_cc58_version(self.network_scheme.network)
 			),
 		)?;
 
@@ -75,12 +75,12 @@ impl VanityCmd {
 /// genertae a key based on given pattern
 fn generate_key<Pair>(
 	desired: &str,
-	network_override: Ss58AddressFormat,
+	network_override: Cc58AddressFormat,
 ) -> Result<String, &'static str>
 where
 	Pair: sp_core::Pair,
 	Pair::Public: IdentifyAccount,
-	<Pair::Public as IdentifyAccount>::AccountId: Ss58Codec,
+	<Pair::Public as IdentifyAccount>::AccountId: Cc58Codec,
 {
 	println!("Generating key containing pattern '{}'", desired);
 
@@ -97,8 +97,8 @@ where
 		}
 
 		let p = Pair::from_seed(&seed);
-		let ss58 = p.public().into_account().to_ss58check_with_version(network_override);
-		let score = calculate_score(desired, &ss58);
+		let cc58 = p.public().into_account().to_cc58check_with_version(network_override);
+		let score = calculate_score(desired, &cc58);
 		if score > best || desired.len() < 2 {
 			best = score;
 			if best >= top {
@@ -163,7 +163,7 @@ fn assert_non_empty_string(pattern: &str) -> Result<String, &'static str> {
 mod tests {
 	use super::*;
 	use sp_core::{
-		crypto::{default_ss58_version, Ss58AddressFormatRegistry, Ss58Codec},
+		crypto::{default_cc58_version, Cc58AddressFormatRegistry, Cc58Codec},
 		sr25519, Pair,
 	};
 
@@ -175,11 +175,11 @@ mod tests {
 
 	#[test]
 	fn test_generation_with_single_char() {
-		let seed = generate_key::<sr25519::Pair>("ab", default_ss58_version()).unwrap();
+		let seed = generate_key::<sr25519::Pair>("ab", default_cc58_version()).unwrap();
 		assert!(sr25519::Pair::from_seed_slice(&array_bytes::hex2bytes_unchecked(&seed))
 			.unwrap()
 			.public()
-			.to_ss58check()
+			.to_cc58check()
 			.contains("ab"));
 	}
 
@@ -187,13 +187,13 @@ mod tests {
 	fn generate_key_respects_network_override() {
 		let seed = generate_key::<sr25519::Pair>(
 			"ab",
-			Ss58AddressFormatRegistry::CitizenchainCnAccount.into(),
+			Cc58AddressFormatRegistry::CitizenchainCnAccount.into(),
 		)
 		.unwrap();
 		assert!(sr25519::Pair::from_seed_slice(&array_bytes::hex2bytes_unchecked(&seed))
 			.unwrap()
 			.public()
-			.to_ss58check_with_version(Ss58AddressFormatRegistry::CitizenchainCnAccount.into())
+			.to_cc58check_with_version(Cc58AddressFormatRegistry::CitizenchainCnAccount.into())
 			.contains("ab"));
 	}
 

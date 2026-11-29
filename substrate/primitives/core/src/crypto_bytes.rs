@@ -27,7 +27,7 @@ use core::marker::PhantomData;
 use scale_info::TypeInfo;
 
 #[cfg(feature = "serde")]
-use crate::crypto::Ss58Codec;
+use crate::crypto::Cc58Codec;
 #[cfg(feature = "serde")]
 use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
 
@@ -240,7 +240,7 @@ mod public_bytes {
 	{
 		#[cfg(feature = "std")]
 		fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-			let s = self.to_ss58check();
+			let s = self.to_cc58check();
 			write!(f, "{} ({}...)", crate::hexdisplay::HexDisplay::from(&self.as_ref()), &s[0..8])
 		}
 
@@ -256,7 +256,7 @@ mod public_bytes {
 		Self: CryptoType,
 	{
 		fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-			write!(f, "{}", self.to_ss58check())
+			write!(f, "{}", self.to_cc58check())
 		}
 	}
 
@@ -268,7 +268,7 @@ mod public_bytes {
 		type Err = crate::crypto::PublicError;
 
 		fn from_str(s: &str) -> Result<Self, Self::Err> {
-			Self::from_ss58check(s)
+			Self::from_cc58check(s)
 		}
 	}
 
@@ -281,7 +281,7 @@ mod public_bytes {
 		where
 			S: Serializer,
 		{
-			serializer.serialize_str(&self.to_ss58check())
+			serializer.serialize_str(&self.to_cc58check())
 		}
 	}
 
@@ -294,7 +294,7 @@ mod public_bytes {
 		where
 			D: Deserializer<'de>,
 		{
-			Self::from_ss58check(&String::deserialize(deserializer)?)
+			Self::from_cc58check(&String::deserialize(deserializer)?)
 				.map_err(|e| de::Error::custom(format!("{:?}", e)))
 		}
 	}

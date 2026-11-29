@@ -805,7 +805,7 @@ mod tests {
 	use super::*;
 	use pretty_assertions::assert_eq;
 	use serde_json::{from_str, json, Value};
-	use sp_application_crypto::Ss58Codec;
+	use sp_application_crypto::Cc58Codec;
 	use sp_core::storage::well_known_keys;
 	use sp_keyring::Sr25519Keyring;
 
@@ -949,8 +949,8 @@ mod tests {
 			},
 			"substrateTest": {
 				"authorities": [
-					Sr25519Keyring::Ferdie.public().to_ss58check(),
-					Sr25519Keyring::Alice.public().to_ss58check()
+					Sr25519Keyring::Ferdie.public().to_cc58check(),
+					Sr25519Keyring::Alice.public().to_cc58check()
 				],
 			}
 		}))
@@ -1005,8 +1005,8 @@ mod tests {
 			},
 			"substrateTest": {
 				"authorities": [
-					Sr25519Keyring::Ferdie.public().to_ss58check(),
-					Sr25519Keyring::Alice.public().to_ss58check()
+					Sr25519Keyring::Ferdie.public().to_cc58check(),
+					Sr25519Keyring::Alice.public().to_cc58check()
 				],
 			}
 		}))
@@ -1108,8 +1108,8 @@ mod tests {
 			"invalid_pallet": {},
 			"substrateTest": {
 				"authorities": [
-					Sr25519Keyring::Ferdie.public().to_ss58check(),
-					Sr25519Keyring::Alice.public().to_ss58check()
+					Sr25519Keyring::Ferdie.public().to_cc58check(),
+					Sr25519Keyring::Alice.public().to_cc58check()
 				],
 			}
 		}))

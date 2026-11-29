@@ -20,7 +20,7 @@
 
 use crate::{error, params::MessageParams, utils, with_crypto_scheme, CryptoSchemeFlag};
 use clap::Parser;
-use sp_core::crypto::{ByteArray, Ss58Codec};
+use sp_core::crypto::{ByteArray, Cc58Codec};
 use std::io::BufRead;
 
 /// The `verify` command

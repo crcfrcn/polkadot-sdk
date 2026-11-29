@@ -23,7 +23,7 @@ use collectives_westend_runtime::{
 use frame_support::{assert_err, assert_ok, traits::fungible::Inspect};
 use parachains_common::{AccountId, AuraId};
 use parachains_runtimes_test_utils::{ExtBuilder, GovernanceOrigin};
-use sp_core::crypto::Ss58Codec;
+use sp_core::crypto::Cc58Codec;
 use sp_keyring::Sr25519Keyring;
 use sp_runtime::Either;
 use testnet_parachains_constants::westend::fee::WeightToFee;

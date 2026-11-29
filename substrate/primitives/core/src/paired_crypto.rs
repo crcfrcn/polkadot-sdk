@@ -526,7 +526,7 @@ where
 mod tests {
 	use super::*;
 	#[cfg(feature = "serde")]
-	use crate::crypto::Ss58Codec;
+	use crate::crypto::Cc58Codec;
 	use crate::{bls377, crypto::DEV_PHRASE, ecdsa, KeccakHasher};
 	use codec::{Decode, Encode};
 	use ecdsa_bls377::{Pair, Signature};
@@ -696,13 +696,13 @@ mod tests {
 	}
 
 	#[test]
-	fn ss58check_roundtrip_works() {
+	fn cc58check_roundtrip_works() {
 		let pair =
 			Pair::from_seed(&(b"12345678901234567890123456789012".as_slice().try_into().unwrap()));
 		let public = pair.public();
-		let s = public.to_ss58check();
+		let s = public.to_cc58check();
 		println!("Correct: {}", s);
-		let cmp = Public::from_ss58check(&s).unwrap();
+		let cmp = Public::from_cc58check(&s).unwrap();
 		assert_eq!(cmp, public);
 	}
 

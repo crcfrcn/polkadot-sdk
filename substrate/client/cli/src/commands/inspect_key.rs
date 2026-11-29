@@ -23,18 +23,18 @@ use crate::{
 	with_crypto_scheme, CryptoSchemeFlag, Error, KeystoreParams, NetworkSchemeFlag, OutputTypeFlag,
 };
 use clap::Parser;
-use sp_core::crypto::{ExposeSecret, SecretString, SecretUri, Ss58Codec};
+use sp_core::crypto::{ExposeSecret, SecretString, SecretUri, Cc58Codec};
 use std::str::FromStr;
 
 /// The `inspect` command
 #[derive(Debug, Parser)]
 #[command(
 	name = "inspect",
-	about = "Gets a public key and a SS58 address from the provided Secret URI"
+	about = "Gets a public key and a CC58 address from the provided Secret URI"
 )]
 pub struct InspectKeyCmd {
 	/// A Key URI to be inspected. May be a secret seed, secret URI
-	/// (with derivation paths and password), SS58, public URI or a hex encoded public key.
+	/// (with derivation paths and password), CC58, public URI or a hex encoded public key.
 	/// If it is a hex encoded public key, `--public` needs to be given as argument.
 	/// If the given value is a file, the file content will be used
 	/// as URI.

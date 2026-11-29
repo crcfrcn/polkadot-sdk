@@ -34,7 +34,7 @@ pub enum KeySubcommand {
 	/// Generate a random account
 	Generate(GenerateCmd),
 
-	/// Gets a public key and a SS58 address from the provided Secret URI
+	/// Gets a public key and a CC58 address from the provided Secret URI
 	Inspect(InspectKeyCmd),
 
 	/// Load a node key from a file or stdin and print the corresponding peer-id

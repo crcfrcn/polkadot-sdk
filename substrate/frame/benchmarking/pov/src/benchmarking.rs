@@ -460,7 +460,7 @@ mod mock {
 		type OnNewAccount = ();
 		type OnKilledAccount = ();
 		type SystemWeightInfo = ();
-		type SS58Prefix = ();
+		type CC58Prefix = ();
 		type OnSetCode = ();
 		type MaxConsumers = frame_support::traits::ConstU32<16>;
 	}

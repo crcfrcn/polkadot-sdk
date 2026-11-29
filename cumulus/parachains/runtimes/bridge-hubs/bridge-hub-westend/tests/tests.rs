@@ -55,7 +55,7 @@ use hex_literal::hex;
 use parachains_common::{AccountId, AuraId, Balance};
 use parachains_runtimes_test_utils::ExtBuilder;
 use sp_consensus_aura::SlotDuration;
-use sp_core::crypto::Ss58Codec;
+use sp_core::crypto::Cc58Codec;
 use sp_keyring::Sr25519Keyring::{Alice, Bob};
 use sp_runtime::{
 	generic::{Era, SignedPayload},

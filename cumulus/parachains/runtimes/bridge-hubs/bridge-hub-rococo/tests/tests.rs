@@ -32,7 +32,7 @@ use parachains_common::{AccountId, AuraId, Balance};
 use parachains_runtimes_test_utils::ExtBuilder;
 use snowbridge_core::ChannelId;
 use sp_consensus_aura::SlotDuration;
-use sp_core::{crypto::Ss58Codec, H160};
+use sp_core::{crypto::Cc58Codec, H160};
 use sp_keyring::Sr25519Keyring::Alice;
 use sp_runtime::{
 	generic::{Era, SignedPayload},

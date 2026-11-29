@@ -653,7 +653,7 @@ impl KeystoreInner {
 mod tests {
 	use super::*;
 	use sp_application_crypto::{ed25519, sr25519, AppPublic};
-	use sp_core::{crypto::Ss58Codec, testing::SR25519, Pair};
+	use sp_core::{crypto::Cc58Codec, testing::SR25519, Pair};
 	use std::{fs, str::FromStr};
 	use tempfile::TempDir;
 
@@ -721,7 +721,7 @@ mod tests {
 			.unwrap();
 		assert_eq!(
 			"5DKUrgFqCPV8iAXx9sjy1nyBygQCeiUYRFWurZGhnrn3HJCA",
-			pair.public().to_ss58check()
+			pair.public().to_cc58check()
 		);
 
 		drop(store);

@@ -48,7 +48,7 @@
   ],
   "protocolId": "ksmcc3",
   "properties": {
-    "ss58Format": 2,
+    "cc58Format": 2,
     "tokenDecimals": 12,
     "tokenSymbol": "KSM"
   },

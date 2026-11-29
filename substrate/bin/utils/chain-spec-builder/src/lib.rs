@@ -87,8 +87,8 @@ pub struct CreateCmd {
 	///
 	/// Multiple `KEY=VALUE` entries can be specified and separated by a comma.
 	///
-	/// Example: `--properties tokenSymbol=UNIT,tokenDecimals=12,ss58Format=42,isEthereum=false`
-	/// Or: `--properties tokenSymbol=UNIT --properties tokenDecimals=12 --properties ss58Format=42
+	/// Example: `--properties tokenSymbol=UNIT,tokenDecimals=12,cc58Format=42,isEthereum=false`
+	/// Or: `--properties tokenSymbol=UNIT --properties tokenDecimals=12 --properties cc58Format=42
 	/// --properties=isEthereum=false`
 	///
 	/// The first uses comma as separation and the second passes the argument multiple times. Both

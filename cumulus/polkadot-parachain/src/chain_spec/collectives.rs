@@ -20,7 +20,7 @@ use sc_service::ChainType;
 /// Collectives Westend Development Config.
 pub fn collectives_westend_development_config() -> GenericChainSpec {
 	let mut properties = sc_chain_spec::Properties::new();
-	properties.insert("ss58Format".into(), 42.into());
+	properties.insert("cc58Format".into(), 42.into());
 	properties.insert("tokenSymbol".into(), "WND".into());
 	properties.insert("tokenDecimals".into(), 12.into());
 
@@ -41,7 +41,7 @@ pub fn collectives_westend_development_config() -> GenericChainSpec {
 /// Collectives Westend Local Config.
 pub fn collectives_westend_local_config() -> GenericChainSpec {
 	let mut properties = sc_chain_spec::Properties::new();
-	properties.insert("ss58Format".into(), 42.into());
+	properties.insert("cc58Format".into(), 42.into());
 	properties.insert("tokenSymbol".into(), "WND".into());
 	properties.insert("tokenDecimals".into(), 12.into());
 

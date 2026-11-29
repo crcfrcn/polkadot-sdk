@@ -46,7 +46,7 @@ use frame_system::{
 	CheckNonce, CheckWeight,
 };
 use scale_info::TypeInfo;
-use sp_application_crypto::{ecdsa, ed25519, sr25519, RuntimeAppPublic, Ss58Codec};
+use sp_application_crypto::{ecdsa, ed25519, sr25519, RuntimeAppPublic, Cc58Codec};
 use sp_keyring::Sr25519Keyring;
 
 #[cfg(feature = "bls-experimental")]
@@ -806,8 +806,8 @@ impl_runtime_apis! {
 							},
 							"substrateTest": {
 								"authorities": [
-									Sr25519Keyring::Alice.public().to_ss58check(),
-									Sr25519Keyring::Ferdie.public().to_ss58check()
+									Sr25519Keyring::Alice.public().to_cc58check(),
+									Sr25519Keyring::Ferdie.public().to_cc58check()
 								],
 							}
 						})
@@ -1357,7 +1357,7 @@ mod tests {
 		use sc_executor::{error::Result, WasmExecutor};
 		use sc_executor_common::runtime_blob::RuntimeBlob;
 		use serde_json::json;
-		use sp_application_crypto::Ss58Codec;
+		use sp_application_crypto::Cc58Codec;
 		use sp_core::traits::Externalities;
 		use sp_genesis_builder::Result as BuildResult;
 		use sp_state_machine::BasicExternalities;
@@ -1586,8 +1586,8 @@ mod tests {
 				},
 				"substrateTest": {
 					"authorities": [
-						Sr25519Keyring::Ferdie.public().to_ss58check(),
-						Sr25519Keyring::Alice.public().to_ss58check()
+						Sr25519Keyring::Ferdie.public().to_cc58check(),
+						Sr25519Keyring::Alice.public().to_cc58check()
 					],
 				}
 			});

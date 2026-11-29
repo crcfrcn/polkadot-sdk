@@ -273,7 +273,7 @@ impl frame_system::Config for Test {
 	type DbWeight = ();
 	type BaseCallFilter = Everything;
 	type SystemWeightInfo = ();
-	type SS58Prefix = ();
+	type CC58Prefix = ();
 	type OnSetCode = ();
 	type MaxConsumers = frame_support::traits::ConstU32<16>;
 }

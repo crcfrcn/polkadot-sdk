@@ -65,7 +65,7 @@ where
 /// #1500988).
 #[cfg(feature = "full-node")]
 pub(crate) fn kusama_hard_forks() -> Vec<sc_consensus_grandpa::AuthoritySetHardFork<Block>> {
-	use sp_core::crypto::Ss58Codec;
+	use sp_core::crypto::Cc58Codec;
 	use std::str::FromStr;
 
 	let forks = vec![
@@ -141,7 +141,7 @@ pub(crate) fn kusama_hard_forks() -> Vec<sc_consensus_grandpa::AuthoritySetHardF
 		.into_iter()
 		.map(|address| {
 			(
-				sp_consensus_grandpa::AuthorityId::from_ss58check(address)
+				sp_consensus_grandpa::AuthorityId::from_cc58check(address)
 					.expect("hard fork authority addresses are static and they should be carefully defined; qed."),
 				1,
 			)

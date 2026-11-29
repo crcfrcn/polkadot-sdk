@@ -223,7 +223,7 @@ pub trait RewardLedger<Relayer, Reward, RewardBalance> {
 mod tests {
 	use super::*;
 	use bp_messages::{HashedLaneId, LaneIdType, LegacyLaneId};
-	use sp_runtime::{app_crypto::Ss58Codec, testing::H256};
+	use sp_runtime::{app_crypto::Cc58Codec, testing::H256};
 
 	#[test]
 	fn different_lanes_are_using_different_accounts() {
@@ -336,7 +336,7 @@ mod tests {
 			),
 		];
 
-		for (lane_id, bridged_chain_id, owner, (expected_ss58, expected_account)) in test_data {
+		for (lane_id, bridged_chain_id, owner, (expected_cc58, expected_account)) in test_data {
 			assert_eq!(
 				expected_account,
 				sp_runtime::AccountId32::new(PayRewardFromAccount::<
@@ -349,7 +349,7 @@ mod tests {
 					*bridged_chain_id,
 					owner
 				)))
-				.to_ss58check_with_version(expected_ss58.into())
+				.to_cc58check_with_version(expected_cc58.into())
 			);
 		}
 	}

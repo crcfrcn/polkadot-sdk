@@ -32,7 +32,7 @@ use itertools::Itertools;
 use rand::{rngs::OsRng, RngCore};
 use scale_info::TypeInfo;
 pub use secrecy::{ExposeSecret, SecretString};
-pub use ss58_registry::{from_known_address_format, Ss58AddressFormat, Ss58AddressFormatRegistry};
+pub use cc58::{from_known_address_format, Cc58AddressFormat, Cc58AddressFormatRegistry};
 /// Trait to zeroize a memory buffer.
 pub use zeroize::Zeroize;
 
@@ -204,7 +204,7 @@ impl<T: AsRef<str>> From<T> for DeriveJunction {
 	}
 }
 
-/// An error type for SS58 decoding.
+/// An error type for CC58 decoding.
 #[cfg_attr(feature = "std", derive(thiserror::Error))]
 #[cfg_attr(not(feature = "std"), derive(Debug))]
 #[derive(Clone, Eq, PartialEq)]
@@ -218,21 +218,21 @@ pub enum PublicError {
 	#[cfg_attr(
 		feature = "std",
 		error(
-			"Unknown SS58 address format `{}`. ` \
-		`To support this address format, you need to call `set_default_ss58_version` at node start up.",
+			"Unknown CC58 address format `{}`. ` \
+		`To support this address format, you need to call `set_default_cc58_version` at node start up.",
 			_0
 		)
 	)]
-	UnknownSs58AddressFormat(Ss58AddressFormat),
+	UnknownCc58AddressFormat(Cc58AddressFormat),
 	#[cfg_attr(feature = "std", error("Invalid checksum"))]
 	InvalidChecksum,
-	#[cfg_attr(feature = "std", error("Invalid SS58 prefix byte."))]
+	#[cfg_attr(feature = "std", error("Invalid CC58 prefix byte."))]
 	InvalidPrefix,
-	#[cfg_attr(feature = "std", error("Invalid SS58 format."))]
+	#[cfg_attr(feature = "std", error("Invalid CC58 format."))]
 	InvalidFormat,
 	#[cfg_attr(feature = "std", error("Invalid derivation path."))]
 	InvalidPath,
-	#[cfg_attr(feature = "std", error("Disallowed SS58 Address Format for this datatype."))]
+	#[cfg_attr(feature = "std", error("Disallowed CC58 Address Format for this datatype."))]
 	FormatNotAllowed,
 	#[cfg_attr(feature = "std", error("Password not allowed."))]
 	PasswordNotAllowed,
@@ -249,33 +249,33 @@ impl core::fmt::Debug for PublicError {
 	}
 }
 
-/// Key that can be encoded to/from SS58.
+/// Key that can be encoded to/from CC58.
 ///
-/// See <https://docs.substrate.io/v3/advanced/ss58/>
+/// See <https://github.com/crcfrcn/cc58>
 /// for information on the codec.
-pub trait Ss58Codec: Sized + AsMut<[u8]> + AsRef<[u8]> + ByteArray {
-	/// A format filterer, can be used to ensure that `from_ss58check` family only decode for
+pub trait Cc58Codec: Sized + AsMut<[u8]> + AsRef<[u8]> + ByteArray {
+	/// A format filterer, can be used to ensure that `from_cc58check` family only decode for
 	/// allowed identifiers. By default just refuses the two reserved identifiers.
-	fn format_is_allowed(f: Ss58AddressFormat) -> bool {
+	fn format_is_allowed(f: Cc58AddressFormat) -> bool {
 		!f.is_reserved()
 	}
 
-	/// Some if the string is a properly encoded SS58Check address.
+	/// Some if the string is a properly encoded CC58Check address.
 	#[cfg(feature = "serde")]
-	fn from_ss58check(s: &str) -> Result<Self, PublicError> {
-		Self::from_ss58check_with_version(s).and_then(|(result, format)| {
-			// 允许实现方通过统一过滤器接纳自定义 SS58 前缀。
+	fn from_cc58check(s: &str) -> Result<Self, PublicError> {
+		Self::from_cc58check_with_version(s).and_then(|(result, format)| {
+			// 允许实现方通过统一过滤器接纳自定义 CC58 前缀。
 			if Self::format_is_allowed(format) {
 				Ok(result)
 			} else {
-				Err(PublicError::UnknownSs58AddressFormat(format))
+				Err(PublicError::UnknownCc58AddressFormat(format))
 			}
 		})
 	}
 
-	/// Some if the string is a properly encoded SS58Check address.
+	/// Some if the string is a properly encoded CC58Check address.
 	#[cfg(feature = "serde")]
-	fn from_ss58check_with_version(s: &str) -> Result<(Self, Ss58AddressFormat), PublicError> {
+	fn from_cc58check_with_version(s: &str) -> Result<(Self, Cc58AddressFormat), PublicError> {
 		const CHECKSUM_LEN: usize = 2;
 		let body_len = Self::LEN;
 
@@ -305,7 +305,7 @@ pub trait Ss58Codec: Sized + AsMut<[u8]> + AsRef<[u8]> + ByteArray {
 			return Err(PublicError::FormatNotAllowed);
 		}
 
-		let hash = ss58hash(&data[0..body_len + prefix_len]);
+		let hash = cc58hash(&data[0..body_len + prefix_len]);
 		let checksum = &hash[0..CHECKSUM_LEN];
 		if data[body_len + prefix_len..body_len + prefix_len + CHECKSUM_LEN] != *checksum {
 			// Invalid checksum.
@@ -317,24 +317,24 @@ pub trait Ss58Codec: Sized + AsMut<[u8]> + AsRef<[u8]> + ByteArray {
 		Ok((result, format))
 	}
 
-	/// Some if the string is a properly encoded SS58Check address, optionally with
+	/// Some if the string is a properly encoded CC58Check address, optionally with
 	/// a derivation path following.
 	#[cfg(feature = "std")]
 	fn from_string(s: &str) -> Result<Self, PublicError> {
 		Self::from_string_with_version(s).and_then(|(result, format)| {
-			// URI 解码与裸地址解码必须使用同一 SS58 格式过滤规则。
+			// URI 解码与裸地址解码必须使用同一 CC58 格式过滤规则。
 			if Self::format_is_allowed(format) {
 				Ok(result)
 			} else {
-				Err(PublicError::UnknownSs58AddressFormat(format))
+				Err(PublicError::UnknownCc58AddressFormat(format))
 			}
 		})
 	}
 
-	/// Return the ss58-check string for this key.
+	/// Return the cc58-check string for this key.
 	#[cfg(feature = "serde")]
-	fn to_ss58check_with_version(&self, version: Ss58AddressFormat) -> String {
-		// We mask out the upper two bits of the ident - SS58 Prefix currently only supports 14-bits
+	fn to_cc58check_with_version(&self, version: Cc58AddressFormat) -> String {
+		// We mask out the upper two bits of the ident - CC58 Prefix currently only supports 14-bits
 		let ident: u16 = u16::from(version) & 0b0011_1111_1111_1111;
 		let mut v = match ident {
 			0..=63 => vec![ident as u8],
@@ -349,22 +349,22 @@ pub trait Ss58Codec: Sized + AsMut<[u8]> + AsRef<[u8]> + ByteArray {
 			_ => unreachable!("masked out the upper two bits; qed"),
 		};
 		v.extend(self.as_ref());
-		let r = ss58hash(&v);
+		let r = cc58hash(&v);
 		v.extend(&r[0..2]);
 		bs58::encode(v).into_string()
 	}
 
-	/// Return the ss58-check string for this key.
+	/// Return the cc58-check string for this key.
 	#[cfg(feature = "serde")]
-	fn to_ss58check(&self) -> String {
-		self.to_ss58check_with_version(default_ss58_version())
+	fn to_cc58check(&self) -> String {
+		self.to_cc58check_with_version(default_cc58_version())
 	}
 
-	/// Some if the string is a properly encoded SS58Check address, optionally with
+	/// Some if the string is a properly encoded CC58Check address, optionally with
 	/// a derivation path following.
 	#[cfg(feature = "std")]
-	fn from_string_with_version(s: &str) -> Result<(Self, Ss58AddressFormat), PublicError> {
-		Self::from_ss58check_with_version(s)
+	fn from_string_with_version(s: &str) -> Result<(Self, Cc58AddressFormat), PublicError> {
+		Self::from_cc58check_with_version(s)
 	}
 }
 
@@ -380,10 +380,10 @@ pub trait Derive: Sized {
 }
 
 #[cfg(feature = "serde")]
-const PREFIX: &[u8] = b"SS58PRE";
+const PREFIX: &[u8] = &[0x53, 0x53, 0x35, 0x38, 0x50, 0x52, 0x45];
 
 #[cfg(feature = "serde")]
-fn ss58hash(data: &[u8]) -> Vec<u8> {
+fn cc58hash(data: &[u8]) -> Vec<u8> {
 	use blake2::{Blake2b512, Digest};
 
 	let mut ctx = Blake2b512::new();
@@ -395,32 +395,32 @@ fn ss58hash(data: &[u8]) -> Vec<u8> {
 /// Default prefix number
 #[cfg(feature = "serde")]
 static DEFAULT_VERSION: core::sync::atomic::AtomicU16 = core::sync::atomic::AtomicU16::new(
-	from_known_address_format(Ss58AddressFormatRegistry::CitizenchainCnAccount),
+	from_known_address_format(Cc58AddressFormatRegistry::CitizenchainCnAccount),
 );
 
-/// Returns default SS58 format used by the current active process.
+/// Returns default CC58 format used by the current active process.
 #[cfg(feature = "serde")]
-pub fn default_ss58_version() -> Ss58AddressFormat {
+pub fn default_cc58_version() -> Cc58AddressFormat {
 	DEFAULT_VERSION.load(core::sync::atomic::Ordering::Relaxed).into()
 }
 
 /// Returns either the input address format or the default.
 #[cfg(feature = "serde")]
-pub fn unwrap_or_default_ss58_version(network: Option<Ss58AddressFormat>) -> Ss58AddressFormat {
-	network.unwrap_or_else(default_ss58_version)
+pub fn unwrap_or_default_cc58_version(network: Option<Cc58AddressFormat>) -> Cc58AddressFormat {
+	network.unwrap_or_else(default_cc58_version)
 }
 
-/// Set the default SS58 "version".
+/// Set the default CC58 "version".
 ///
-/// This SS58 version/format will be used when encoding/decoding SS58 addresses.
+/// This CC58 version/format will be used when encoding/decoding CC58 addresses.
 ///
-/// If you want to support a custom SS58 prefix (that isn't yet registered in the `ss58-registry`),
-/// you are required to call this function with your desired prefix [`Ss58AddressFormat::custom`].
-/// This will enable the node to decode ss58 addresses with this prefix.
+/// If you want to support a custom CC58 prefix (that isn't yet registered in the `cc58`),
+/// you are required to call this function with your desired prefix [`Cc58AddressFormat::custom`].
+/// This will enable the node to decode cc58 addresses with this prefix.
 ///
-/// This SS58 version/format is also only used by the node and not by the runtime.
+/// This CC58 version/format is also only used by the node and not by the runtime.
 #[cfg(feature = "serde")]
-pub fn set_default_ss58_version(new_default: Ss58AddressFormat) {
+pub fn set_default_cc58_version(new_default: Cc58AddressFormat) {
 	DEFAULT_VERSION.store(new_default.into(), core::sync::atomic::Ordering::Relaxed);
 }
 
@@ -436,7 +436,7 @@ pub fn get_public_from_string_or_panic<TPublic: Public>(
 }
 
 #[cfg(feature = "std")]
-impl<T: Sized + AsMut<[u8]> + AsRef<[u8]> + Public + Derive> Ss58Codec for T {
+impl<T: Sized + AsMut<[u8]> + AsRef<[u8]> + Public + Derive> Cc58Codec for T {
 	fn from_string(s: &str) -> Result<Self, PublicError> {
 		let cap = AddressUri::parse(s)?;
 		if cap.pass.is_some() {
@@ -447,7 +447,7 @@ impl<T: Sized + AsMut<[u8]> + AsRef<[u8]> + Public + Derive> Ss58Codec for T {
 			let d = array_bytes::hex2bytes(stripped).map_err(|_| PublicError::InvalidFormat)?;
 			Self::from_slice(&d).map_err(|()| PublicError::BadLength)?
 		} else {
-			Self::from_ss58check(s)?
+			Self::from_cc58check(s)?
 		};
 		if cap.paths.is_empty() {
 			Ok(addr)
@@ -457,12 +457,12 @@ impl<T: Sized + AsMut<[u8]> + AsRef<[u8]> + Public + Derive> Ss58Codec for T {
 		}
 	}
 
-	fn from_string_with_version(s: &str) -> Result<(Self, Ss58AddressFormat), PublicError> {
+	fn from_string_with_version(s: &str) -> Result<(Self, Cc58AddressFormat), PublicError> {
 		let cap = AddressUri::parse(s)?;
 		if cap.pass.is_some() {
 			return Err(PublicError::PasswordNotAllowed);
 		}
-		let (addr, v) = Self::from_ss58check_with_version(cap.phrase.unwrap_or(DEV_ADDRESS))?;
+		let (addr, v) = Self::from_cc58check_with_version(cap.phrase.unwrap_or(DEV_ADDRESS))?;
 		if cap.paths.is_empty() {
 			Ok((addr, v))
 		} else {
@@ -476,7 +476,7 @@ impl<T: Sized + AsMut<[u8]> + AsRef<[u8]> + Public + Derive> Ss58Codec for T {
 // Use the default implementations of the trait in serde feature.
 // The std implementation is not available because of std only crate Regex.
 #[cfg(all(not(feature = "std"), feature = "serde"))]
-impl<T: Sized + AsMut<[u8]> + AsRef<[u8]> + Public + Derive> Ss58Codec for T {}
+impl<T: Sized + AsMut<[u8]> + AsRef<[u8]> + Public + Derive> Cc58Codec for T {}
 
 /// Trait used for types that are really just a fixed-length array.
 pub trait ByteArray: AsRef<[u8]> + AsMut<[u8]> + for<'a> TryFrom<&'a [u8], Error = ()> {
@@ -542,7 +542,7 @@ impl ByteArray for AccountId32 {
 }
 
 #[cfg(feature = "serde")]
-impl Ss58Codec for AccountId32 {}
+impl Cc58Codec for AccountId32 {}
 
 impl AsRef<[u8]> for AccountId32 {
 	fn as_ref(&self) -> &[u8] {
@@ -608,7 +608,7 @@ impl From<ed25519::Public> for AccountId32 {
 #[cfg(feature = "std")]
 impl std::fmt::Display for AccountId32 {
 	fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-		write!(f, "{}", self.to_ss58check())
+		write!(f, "{}", self.to_cc58check())
 	}
 }
 
@@ -616,7 +616,7 @@ impl core::fmt::Debug for AccountId32 {
 	fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
 		#[cfg(feature = "serde")]
 		{
-			let s = self.to_ss58check();
+			let s = self.to_cc58check();
 			write!(f, "{} ({}...)", crate::hexdisplay::HexDisplay::from(&self.0), &s[0..8])?;
 		}
 
@@ -633,7 +633,7 @@ impl serde::Serialize for AccountId32 {
 	where
 		S: serde::Serializer,
 	{
-		serializer.serialize_str(&self.to_ss58check())
+		serializer.serialize_str(&self.to_cc58check())
 	}
 }
 
@@ -643,7 +643,7 @@ impl<'de> serde::Deserialize<'de> for AccountId32 {
 	where
 		D: serde::Deserializer<'de>,
 	{
-		Ss58Codec::from_ss58check(&String::deserialize(deserializer)?)
+		Cc58Codec::from_cc58check(&String::deserialize(deserializer)?)
 			.map_err(|e| serde::de::Error::custom(format!("{:?}", e)))
 	}
 }
@@ -653,11 +653,11 @@ impl std::str::FromStr for AccountId32 {
 	type Err = &'static str;
 
 	fn from_str(s: &str) -> Result<Self, Self::Err> {
-		let hex_or_ss58_without_prefix = s.trim_start_matches("0x");
-		if hex_or_ss58_without_prefix.len() == 64 {
-			array_bytes::hex_n_into(hex_or_ss58_without_prefix).map_err(|_| "invalid hex address.")
+		let hex_or_cc58_without_prefix = s.trim_start_matches("0x");
+		if hex_or_cc58_without_prefix.len() == 64 {
+			array_bytes::hex_n_into(hex_or_cc58_without_prefix).map_err(|_| "invalid hex address.")
 		} else {
-			Self::from_ss58check(s).map_err(|_| "invalid ss58 address.")
+			Self::from_cc58check(s).map_err(|_| "invalid cc58 address.")
 		}
 	}
 }
@@ -1465,7 +1465,7 @@ mod tests {
 
 		assert_eq!(
 			AccountId32::from_str("99G9VdMwXvzza9pS8qE8ZHJk3CheHW9uucBn9ngW4C1gmmzpv").unwrap_err(),
-			"invalid ss58 address.",
+			"invalid cc58 address.",
 		);
 		assert_eq!(
 			AccountId32::from_str(
@@ -1482,13 +1482,13 @@ mod tests {
 			"invalid hex address.",
 		);
 
-		// valid hex but invalid length will be treated as ss58.
+		// valid hex but invalid length will be treated as cc58.
 		assert_eq!(
 			AccountId32::from_str(
 				"55c55177d67b064bb5d189a3e1ddad9bc6646e02e64d6e308f5acbb1533ac430d"
 			)
 			.unwrap_err(),
-			"invalid ss58 address.",
+			"invalid cc58 address.",
 		);
 	}
 }

@@ -34,7 +34,7 @@ mod transaction_pool_params;
 use crate::arg_enums::{CryptoScheme, OutputType};
 use clap::Args;
 use sc_service::config::{IpNetwork, RpcBatchRequestConfig};
-use sp_core::crypto::{Ss58AddressFormat, Ss58AddressFormatRegistry};
+use sp_core::crypto::{Cc58AddressFormat, Cc58AddressFormatRegistry};
 use sp_runtime::{
 	generic::BlockId,
 	traits::{Block as BlockT, NumberFor},
@@ -48,13 +48,13 @@ pub use crate::params::{
 	transaction_pool_params::*,
 };
 
-/// Parse Ss58AddressFormat
-pub fn parse_ss58_address_format(x: &str) -> Result<Ss58AddressFormat, String> {
-	match Ss58AddressFormatRegistry::try_from(x) {
+/// Parse Cc58AddressFormat
+pub fn parse_cc58_address_format(x: &str) -> Result<Cc58AddressFormat, String> {
+	match Cc58AddressFormatRegistry::try_from(x) {
 		Ok(format_registry) => Ok(format_registry.into()),
 		Err(_) => Err(format!(
 			"Unable to parse variant. Known variants: {:?}",
-			Ss58AddressFormat::all_names()
+			Cc58AddressFormat::all_names()
 		)),
 	}
 }
@@ -157,9 +157,9 @@ pub struct NetworkSchemeFlag {
 		long,
 		value_name = "NETWORK",
 		ignore_case = true,
-		value_parser = parse_ss58_address_format,
+		value_parser = parse_cc58_address_format,
 	)]
-	pub network: Option<Ss58AddressFormat>,
+	pub network: Option<Cc58AddressFormat>,
 }
 
 #[cfg(test)]

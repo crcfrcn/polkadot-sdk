@@ -110,7 +110,7 @@ pub mod westend {
 		chain_type: ChainType,
 	) -> GenericChainSpec {
 		let mut properties = sc_chain_spec::Properties::new();
-		properties.insert("ss58Format".into(), 42.into());
+		properties.insert("cc58Format".into(), 42.into());
 		properties.insert("tokenSymbol".into(), "WND".into());
 		properties.insert("tokenDecimals".into(), 12.into());
 

@@ -80,7 +80,7 @@
   "id": "bridge-hub-rococo",
   "name": "Rococo BridgeHub",
   "properties": {
-    "ss58Format": 42,
+    "cc58Format": 42,
     "tokenDecimals": 12,
     "tokenSymbol": "ROC"
   },

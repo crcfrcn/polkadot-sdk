@@ -2,7 +2,7 @@ import { test, expect } from "bun:test";
 import { Presets } from "../src";
 import { runPresetUntilLaunched } from "../src/cmd";
 import { Chain, EventOutcome, Observe, runTest, TestCase } from "../src/test-case";
-import { alice, getApis, GlobalTimeout, logger, nullifySigned, aliceStash, derivePubkeyFrom, ss58 } from "../src/utils";
+import { alice, getApis, GlobalTimeout, logger, nullifySigned, aliceStash, derivePubkeyFrom, cc58 } from "../src/utils";
 
 const PRESET: Presets = Presets.RealS;
 
@@ -29,7 +29,7 @@ test(
 
 					// Calculate number of batches needed
 
-					let nonce = await apis.rcApi.apis.AccountNonceApi.account_nonce(ss58(alice.publicKey));
+					let nonce = await apis.rcApi.apis.AccountNonceApi.account_nonce(cc58(alice.publicKey));
 					logger.info(`Alice nonce at start: ${nonce}`);
 
 					for (let batchIndex = 0; batchIndex < numBatches; batchIndex++) {

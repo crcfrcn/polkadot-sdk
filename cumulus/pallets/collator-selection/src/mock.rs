@@ -41,14 +41,14 @@ frame_support::construct_runtime!(
 );
 
 parameter_types! {
-	pub const SS58Prefix: u8 = 42;
+	pub const CC58Prefix: u8 = 42;
 }
 
 #[derive_impl(frame_system::config_preludes::TestDefaultConfig)]
 impl system::Config for Test {
 	type Block = Block;
 	type AccountData = pallet_balances::AccountData<u64>;
-	type SS58Prefix = SS58Prefix;
+	type CC58Prefix = CC58Prefix;
 }
 
 parameter_types! {

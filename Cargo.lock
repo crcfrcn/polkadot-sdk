@@ -3566,6 +3566,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "cc58"
+version = "1.51.2"
+source = "git+https://github.com/crcfrcn/cc58.git?rev=20e1bc040416442663e528ce4294dd0f23e15356#20e1bc040416442663e528ce4294dd0f23e15356"
+dependencies = [
+ "Inflector",
+ "num-format",
+ "proc-macro2 1.0.95",
+ "quote 1.0.40",
+ "serde",
+ "serde_json",
+ "unicode-xid 0.2.4",
+]
+
+[[package]]
 name = "cesu8"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -25005,6 +25019,7 @@ dependencies = [
  "blake2 0.10.6",
  "bounded-collections 0.3.2",
  "bs58",
+ "cc58",
  "criterion",
  "dyn-clone",
  "ed25519-zebra",
@@ -25035,7 +25050,6 @@ dependencies = [
  "sp-externalities 0.34.0",
  "sp-std 14.0.0",
  "sp-storage 25.0.0",
- "ss58-registry",
  "substrate-bip39 0.4.7",
  "thiserror 1.0.65",
  "tracing",
@@ -26257,8 +26271,9 @@ dependencies = [
 
 [[package]]
 name = "ss58-registry"
-version = "1.51.1"
-source = "git+https://github.com/crcfrcn/cc58.git?rev=f34f207329263a2db4c232f67322ab696e685186#f34f207329263a2db4c232f67322ab696e685186"
+version = "1.51.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "19409f13998e55816d1c728395af0b52ec066206341d939e22e7766df9b494b8"
 dependencies = [
  "Inflector",
  "num-format",

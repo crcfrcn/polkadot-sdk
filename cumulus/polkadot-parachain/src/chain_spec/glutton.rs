@@ -25,7 +25,7 @@ pub fn glutton_westend_config(
 	relay_chain: &str,
 ) -> GenericChainSpec {
 	let mut properties = sc_chain_spec::Properties::new();
-	properties.insert("ss58Format".into(), 42.into());
+	properties.insert("cc58Format".into(), 42.into());
 
 	GenericChainSpec::builder(
 		glutton_westend_runtime::WASM_BINARY.expect("WASM binary was not built, please build it!"),

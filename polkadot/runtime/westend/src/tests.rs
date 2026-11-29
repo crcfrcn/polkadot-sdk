@@ -28,7 +28,7 @@ use frame_support::{
 	},
 };
 use pallet_staking::EraPayout;
-use sp_core::{crypto::Ss58Codec, hexdisplay::HexDisplay};
+use sp_core::{crypto::Cc58Codec, hexdisplay::HexDisplay};
 use sp_keyring::Sr25519Keyring::{self, Alice};
 use sp_runtime::{generic::Era, traits::AccountIdConversion};
 use xcm_runtime_apis::conversions::LocationToAccountHelper;

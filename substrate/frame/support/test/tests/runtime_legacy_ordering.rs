@@ -787,13 +787,13 @@ fn test_metadata() {
 					docs: maybe_docs(vec![ " Get the chain's in-code version."]),
 				},
 				PalletConstantMetadata {
-					name: "SS58Prefix",
+					name: "CC58Prefix",
 					ty: meta_type::<u16>(),
 					value: 0u16.encode(),
 					docs: maybe_docs(vec![
-						" The designated SS58 prefix of this chain.",
+						" The designated CC58 prefix of this chain.",
 						"",
-						" This replaces the \"ss58Format\" property declared in the chain spec. Reason is",
+						" This replaces the \"cc58Format\" property declared in the chain spec. Reason is",
 						" that the runtime should know about the prefix in order to make use of it as",
 						" an identifier of the chain.",
 					]),

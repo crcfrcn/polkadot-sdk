@@ -73,7 +73,7 @@ pub fn asset_hub_westend_config() -> GenericChainSpec {
 
 pub fn asset_hub_rococo_development_config() -> GenericChainSpec {
 	let mut properties = sc_chain_spec::Properties::new();
-	properties.insert("ss58Format".into(), 42.into());
+	properties.insert("cc58Format".into(), 42.into());
 	properties.insert("tokenSymbol".into(), "ROC".into());
 	properties.insert("tokenDecimals".into(), 12.into());
 	asset_hub_rococo_like_development_config(
@@ -102,7 +102,7 @@ fn asset_hub_rococo_like_development_config(
 
 pub fn asset_hub_rococo_local_config() -> GenericChainSpec {
 	let mut properties = sc_chain_spec::Properties::new();
-	properties.insert("ss58Format".into(), 42.into());
+	properties.insert("cc58Format".into(), 42.into());
 	properties.insert("tokenSymbol".into(), "ROC".into());
 	properties.insert("tokenDecimals".into(), 12.into());
 	asset_hub_rococo_like_local_config(

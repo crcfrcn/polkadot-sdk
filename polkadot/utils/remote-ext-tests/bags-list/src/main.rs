@@ -58,8 +58,8 @@ async fn main() {
 
 	use pallet_bags_list_remote_tests::*;
 	match options.runtime {
-		Runtime::Westend => sp_core::crypto::set_default_ss58_version(
-			<westend_runtime::Runtime as frame_system::Config>::SS58Prefix::get()
+		Runtime::Westend => sp_core::crypto::set_default_cc58_version(
+			<westend_runtime::Runtime as frame_system::Config>::CC58Prefix::get()
 				.try_into()
 				.unwrap(),
 		),

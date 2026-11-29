@@ -29,7 +29,7 @@ use polkadot_service::{
 use pyroscope_pprofrs::{pprof_backend, PprofConfig};
 use sc_cli::SubstrateCli;
 use sc_network_types::PeerId;
-use sp_core::crypto::{default_ss58_version, Ss58AddressFormat};
+use sp_core::crypto::{default_cc58_version, Cc58AddressFormat};
 use sp_keyring::Sr25519Keyring;
 
 pub use crate::error::Error;
@@ -196,18 +196,18 @@ impl SubstrateCli for Cli {
 	}
 }
 
-fn set_default_ss58_version(spec: &Box<dyn polkadot_service::ChainSpec>) {
+fn set_default_cc58_version(spec: &Box<dyn polkadot_service::ChainSpec>) {
 	// Registry names belong to CC58; explicit chain properties still define the wire prefix.
-	let ss58_version = spec
+	let cc58_version = spec
 		.properties()
-		.get("ss58Format")
+		.get("cc58Format")
 		.and_then(|value| value.as_u64())
 		.and_then(|prefix| u16::try_from(prefix).ok())
-		.filter(|prefix| *prefix <= 16383)
-		.map(Ss58AddressFormat::custom)
-		.unwrap_or_else(default_ss58_version);
+		.filter(|prefix| (1..=2027).contains(prefix))
+		.map(Cc58AddressFormat::custom)
+		.unwrap_or_else(default_cc58_version);
 
-	sp_core::crypto::set_default_ss58_version(ss58_version);
+	sp_core::crypto::set_default_cc58_version(cc58_version);
 }
 
 /// Launch a node, accepting arguments just like a regular node,
@@ -241,7 +241,7 @@ where
 	// By default, enable BEEFY on all networks, unless explicitly disabled through CLI.
 	let enable_beefy = !cli.run.no_beefy;
 
-	set_default_ss58_version(chain_spec);
+	set_default_cc58_version(chain_spec);
 
 	if chain_spec.is_kusama() {
 		info!("----------------------------");
@@ -365,7 +365,7 @@ pub fn run() -> Result<()> {
 			let runner = cli.create_runner(cmd).map_err(Error::SubstrateCli)?;
 			let chain_spec = &runner.config().chain_spec;
 
-			set_default_ss58_version(chain_spec);
+			set_default_cc58_version(chain_spec);
 
 			runner.async_run(|mut config| {
 				let (client, _, import_queue, task_manager) =
@@ -377,7 +377,7 @@ pub fn run() -> Result<()> {
 			let runner = cli.create_runner(cmd)?;
 			let chain_spec = &runner.config().chain_spec;
 
-			set_default_ss58_version(chain_spec);
+			set_default_cc58_version(chain_spec);
 
 			Ok(runner.async_run(|mut config| {
 				let (client, _, _, task_manager) =
@@ -389,7 +389,7 @@ pub fn run() -> Result<()> {
 			let runner = cli.create_runner(cmd)?;
 			let chain_spec = &runner.config().chain_spec;
 
-			set_default_ss58_version(chain_spec);
+			set_default_cc58_version(chain_spec);
 
 			Ok(runner.async_run(|mut config| {
 				let (client, _, _, task_manager) = polkadot_service::new_chain_ops(&mut config)?;
@@ -400,7 +400,7 @@ pub fn run() -> Result<()> {
 			let runner = cli.create_runner(cmd)?;
 			let chain_spec = &runner.config().chain_spec;
 
-			set_default_ss58_version(chain_spec);
+			set_default_cc58_version(chain_spec);
 
 			Ok(runner.async_run(|mut config| {
 				let (client, _, import_queue, task_manager) =
@@ -416,7 +416,7 @@ pub fn run() -> Result<()> {
 			let runner = cli.create_runner(cmd)?;
 			let chain_spec = &runner.config().chain_spec;
 
-			set_default_ss58_version(chain_spec);
+			set_default_cc58_version(chain_spec);
 
 			Ok(runner.async_run(|mut config| {
 				let (client, backend, _, task_manager) =
@@ -500,7 +500,7 @@ pub fn run() -> Result<()> {
 						.map_err(Error::SubstrateCli)
 				}),
 				BenchmarkCmd::Pallet(cmd) => {
-					set_default_ss58_version(chain_spec);
+					set_default_cc58_version(chain_spec);
 
 					if cfg!(feature = "runtime-benchmarks") {
 						runner.sync_run(|config| {

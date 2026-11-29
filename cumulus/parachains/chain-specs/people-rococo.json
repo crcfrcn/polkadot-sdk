@@ -73,7 +73,7 @@
   "id": "people-rococo",
   "name": "Rococo People",
   "properties": {
-    "ss58Format": 42,
+    "cc58Format": 42,
     "tokenDecimals": 12,
     "tokenSymbol": "ROC"
   },

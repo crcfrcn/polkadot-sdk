@@ -94,7 +94,7 @@ pub fn generate_metadata_hash(wasm: &Path, extra_info: MetadataExtraInfo) -> [u8
 	let runtime_version = sp_version::RuntimeVersion::decode(&mut &runtime_version[..])
 		.expect("Invalid `RuntimeVersion` encoding");
 
-	let base58_prefix = extract_ss58_prefix(&metadata);
+	let base58_prefix = extract_cc58_prefix(&metadata);
 
 	let extra_info = ExtraInfo {
 		spec_version: runtime_version.spec_version,
@@ -109,8 +109,8 @@ pub fn generate_metadata_hash(wasm: &Path, extra_info: MetadataExtraInfo) -> [u8
 		.hash()
 }
 
-/// Extract the `SS58` from the constants in the given `metadata`.
-fn extract_ss58_prefix(metadata: &RuntimeMetadata) -> u16 {
+/// Extract the `CC58` from the constants in the given `metadata`.
+fn extract_cc58_prefix(metadata: &RuntimeMetadata) -> u16 {
 	let RuntimeMetadata::V15(ref metadata) = metadata else {
 		panic!("Metadata version 15 required")
 	};
@@ -125,8 +125,8 @@ fn extract_ss58_prefix(metadata: &RuntimeMetadata) -> u16 {
 		.constants
 		.iter()
 		.find_map(|c| {
-			(c.name == "SS58Prefix")
-				.then(|| u16::decode(&mut &c.value[..]).expect("SS58 is an `u16`; qed"))
+			(c.name == "CC58Prefix")
+				.then(|| u16::decode(&mut &c.value[..]).expect("CC58 is an `u16`; qed"))
 		})
-		.expect("`SS58PREFIX` exists in the `System` constants; qed")
+		.expect("`CC58PREFIX` exists in the `System` constants; qed")
 }

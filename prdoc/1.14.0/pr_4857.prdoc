@@ -7,7 +7,7 @@ doc:
   - audience: Runtime Dev
     description: |
       Introduces a new runtime API to help with conversions of XCM `Location` to the runtime's `AccountId`,
-      showing an Ss58 formatted address for easier verification.
+      showing an Cc58 formatted address for easier verification.
 
       Besides that, the `xcm-fee-payment-runtime-api` module was merged into the new `xcm-runtime-apis`.
       If you are using the `xcm-fee-payment-runtime-api` dependency, you just need to change it to `xcm-runtime-apis`

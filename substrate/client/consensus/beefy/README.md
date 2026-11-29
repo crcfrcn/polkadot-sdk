@@ -339,7 +339,7 @@ For other crypto (using the default Substrate configuration) the `AccountId` (32
 the `PublicKey`, but note that it's not the case for BEEFY. As a consequence of this, you can
 **not** convert the `AccountId` raw bytes into a BEEFY `PublicKey`.
 
-The easiest way to generate or view hex-encoded or SS58-encoded BEEFY Public Key is by using the
+The easiest way to generate or view hex-encoded or CC58-encoded BEEFY Public Key is by using the
 [Subkey](https://substrate.dev/docs/en/knowledgebase/integrate/subkey) tool. Generate a BEEFY key
 using the following command
 
@@ -353,9 +353,9 @@ The output will look something like
 Secret phrase `sunset anxiety liberty mention dwarf actress advice stove peasant olive kite rebuild` is account:
   Secret seed:       0x9f844e21444683c8fcf558c4c11231a14ed9dea6f09a8cc505604368ef204a61
   Public key (hex):  0x02d69740c3bbfbdbb365886c8270c4aafd17cbffb2e04ecef581e6dced5aded2cd
-  Public key (SS58): KW7n1vMENCBLQpbT5FWtmYWHNvEyGjSrNL4JE32mDds3xnXTf
+  Public key (CC58): KW7n1vMENCBLQpbT5FWtmYWHNvEyGjSrNL4JE32mDds3xnXTf
   Account ID:        0x295509ae9a9b04ade5f1756b5f58f4161cf57037b4543eac37b3b555644f6aed
-  SS58 Address:      5Czu5hudL79ETnQt6GAkVJHGhDQ6Qv3VWq54zN1CPKzKzYGu
+  CC58 Address:      5Czu5hudL79ETnQt6GAkVJHGhDQ6Qv3VWq54zN1CPKzKzYGu
 
 ```
 

@@ -341,7 +341,7 @@ pub mod pallet {
 			type OnKilledAccount = ();
 			type SystemWeightInfo = ();
 			type ExtensionsWeightInfo = ();
-			type SS58Prefix = ();
+			type CC58Prefix = ();
 			type Version = ();
 			type BlockWeights = ();
 			type BlockLength = ();
@@ -417,7 +417,7 @@ pub mod pallet {
 			type ExtensionsWeightInfo = ();
 
 			/// This is used as an identifier of the chain.
-			type SS58Prefix = ();
+			type CC58Prefix = ();
 
 			/// Version of the runtime.
 			type Version = ();
@@ -633,13 +633,13 @@ pub mod pallet {
 		/// Weight information for the transaction extensions of this pallet.
 		type ExtensionsWeightInfo: extensions::WeightInfo;
 
-		/// The designated SS58 prefix of this chain.
+		/// The designated CC58 prefix of this chain.
 		///
-		/// This replaces the "ss58Format" property declared in the chain spec. Reason is
+		/// This replaces the "cc58Format" property declared in the chain spec. Reason is
 		/// that the runtime should know about the prefix in order to make use of it as
 		/// an identifier of the chain.
 		#[pallet::constant]
-		type SS58Prefix: Get<u16>;
+		type CC58Prefix: Get<u16>;
 
 		/// What to do if the runtime wants to change the code to something new.
 		///

@@ -10,7 +10,7 @@ source "$FRAMEWORK_PATH/utils/bridges.sh"
 ##[test]
 #fn generate_sovereign_accounts() {
 #	use polkadot_parachain_primitives::primitives::Sibling;
-#	use sp_core::crypto::Ss58Codec;
+#	use sp_core::crypto::Cc58Codec;
 #	use staging_xcm_builder::{GlobalConsensusConvertsFor, SiblingParachainConvertsVia};
 #	use xcm::latest::{prelude::*, ROCOCO_GENESIS_HASH, WESTEND_GENESIS_HASH};
 #	use xcm_executor::traits::ConvertLocation;
@@ -22,20 +22,20 @@ source "$FRAMEWORK_PATH/utils/bridges.sh"
 #		pub UniversalLocationAHW: InteriorLocation = [GlobalConsensus(Westend), Parachain(1000)].into();
 #	}
 #
-#	// SS58=42
+#	// CC58=42
 #	println!("ASSET_HUB_WESTEND_SOVEREIGN_ACCOUNT_AT_BRIDGE_HUB_WESTEND=\"{}\"",
 #			 frame_support::sp_runtime::AccountId32::new(
 #				 SiblingParachainConvertsVia::<Sibling, [u8; 32]>::convert_location(
 #					 &Location { parents: 1, interior: Parachain(1000).into() }).unwrap()
-#			 ).to_ss58check_with_version(42_u16.into())
+#			 ).to_cc58check_with_version(42_u16.into())
 #	);
 #
-#	// SS58=42
+#	// CC58=42
 #	println!("ASSET_HUB_ROCOCO_SOVEREIGN_ACCOUNT_AT_BRIDGE_HUB_ROCOCO=\"{}\"",
 #			 frame_support::sp_runtime::AccountId32::new(
 #				 SiblingParachainConvertsVia::<Sibling, [u8; 32]>::convert_location(
 #					 &Location { parents: 1, interior: Parachain(1000).into() }).unwrap()
-#			 ).to_ss58check_with_version(42_u16.into())
+#			 ).to_cc58check_with_version(42_u16.into())
 #	);
 #}
 ASSET_HUB_WESTEND_SOVEREIGN_ACCOUNT_AT_BRIDGE_HUB_WESTEND="5Eg2fntNprdN3FgH4sfEaaZhYtddZQSQUqvYJ1f2mLtinVhV"
@@ -50,9 +50,9 @@ BOB_ACCOUNT_AT_WESTEND="5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty"
 #fn generate_sovereign_accounts_for_rewards() {
 #	use bp_messages::LegacyLaneId;
 #	use bp_relayers::{PayRewardFromAccount, RewardsAccountOwner, RewardsAccountParams};
-#	use sp_core::crypto::Ss58Codec;
+#	use sp_core::crypto::Cc58Codec;
 #
-#	// SS58=42
+#	// CC58=42
 #	println!(
 #		"ON_BRIDGE_HUB_ROCOCO_SOVEREIGN_ACCOUNT_FOR_LANE_00000002_bhwd_ThisChain=\"{}\"",
 #		frame_support::sp_runtime::AccountId32::new(
@@ -62,9 +62,9 @@ BOB_ACCOUNT_AT_WESTEND="5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty"
 #				RewardsAccountOwner::ThisChain
 #			))
 #		)
-#			.to_ss58check_with_version(42_u16.into())
+#			.to_cc58check_with_version(42_u16.into())
 #	);
-#	// SS58=42
+#	// CC58=42
 #	println!(
 #		"ON_BRIDGE_HUB_ROCOCO_SOVEREIGN_ACCOUNT_FOR_LANE_00000002_bhwd_BridgedChain=\"{}\"",
 #		frame_support::sp_runtime::AccountId32::new(
@@ -74,10 +74,10 @@ BOB_ACCOUNT_AT_WESTEND="5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty"
 #				RewardsAccountOwner::BridgedChain
 #			))
 #		)
-#			.to_ss58check_with_version(42_u16.into())
+#			.to_cc58check_with_version(42_u16.into())
 #	);
 #
-#	// SS58=42
+#	// CC58=42
 #	println!(
 #		"ON_BRIDGE_HUB_WESTEND_SOVEREIGN_ACCOUNT_FOR_LANE_00000002_bhro_ThisChain=\"{}\"",
 #		frame_support::sp_runtime::AccountId32::new(
@@ -87,9 +87,9 @@ BOB_ACCOUNT_AT_WESTEND="5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty"
 #				RewardsAccountOwner::ThisChain
 #			))
 #		)
-#			.to_ss58check_with_version(42_u16.into())
+#			.to_cc58check_with_version(42_u16.into())
 #	);
-#	// SS58=42
+#	// CC58=42
 #	println!(
 #		"ON_BRIDGE_HUB_WESTEND_SOVEREIGN_ACCOUNT_FOR_LANE_00000002_bhro_BridgedChain=\"{}\"",
 #		frame_support::sp_runtime::AccountId32::new(
@@ -99,7 +99,7 @@ BOB_ACCOUNT_AT_WESTEND="5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty"
 #				RewardsAccountOwner::BridgedChain
 #			))
 #		)
-#			.to_ss58check_with_version(42_u16.into())
+#			.to_cc58check_with_version(42_u16.into())
 #	);
 #}
 ON_BRIDGE_HUB_ROCOCO_SOVEREIGN_ACCOUNT_FOR_LANE_00000002_bhwd_ThisChain="5EHnXaT5GApse1euZWj9hycMbgjKBCNQL9WEwScL8QDx6mhK"

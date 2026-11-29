@@ -11,7 +11,7 @@ generate_account_id() {
 }
 
 generate_address() {
-	subkey inspect ${3:-} ${4:-} "$SECRET//$1//$2" | grep "SS58 Address" | awk '{ print $3 }'
+	subkey inspect ${3:-} ${4:-} "$SECRET//$1//$2" | grep "CC58 Address" | awk '{ print $3 }'
 }
 
 generate_public_key() {

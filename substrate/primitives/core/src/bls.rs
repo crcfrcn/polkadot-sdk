@@ -338,7 +338,7 @@ impl<T: BlsBound> CryptoType for Pair<T> {
 mod tests {
 	use super::*;
 	#[cfg(feature = "serde")]
-	use crate::crypto::Ss58Codec;
+	use crate::crypto::Cc58Codec;
 	use crate::crypto::DEV_PHRASE;
 	use bls377::Pair as Bls377Pair;
 	use bls381::Pair as Bls381Pair;
@@ -587,23 +587,23 @@ mod tests {
 		password_does_something::<bls381::BlsEngine>();
 	}
 
-	fn ss58check_roundtrip_works<E: BlsBound>() {
+	fn cc58check_roundtrip_works<E: BlsBound>() {
 		let pair = Pair::<E>::from_seed(b"12345678901234567890123456789012");
 		let public = pair.public();
-		let s = public.to_ss58check();
+		let s = public.to_cc58check();
 		println!("Correct: {}", s);
-		let cmp = Public::from_ss58check(&s).unwrap();
+		let cmp = Public::from_cc58check(&s).unwrap();
 		assert_eq!(cmp, public);
 	}
 
 	#[test]
-	fn ss58check_roundtrip_works_for_bls377() {
-		ss58check_roundtrip_works::<bls377::BlsEngine>();
+	fn cc58check_roundtrip_works_for_bls377() {
+		cc58check_roundtrip_works::<bls377::BlsEngine>();
 	}
 
 	#[test]
-	fn ss58check_roundtrip_works_for_bls381() {
-		ss58check_roundtrip_works::<bls381::BlsEngine>();
+	fn cc58check_roundtrip_works_for_bls381() {
+		cc58check_roundtrip_works::<bls381::BlsEngine>();
 	}
 
 	fn signature_serialization_works<E: BlsBound>() {

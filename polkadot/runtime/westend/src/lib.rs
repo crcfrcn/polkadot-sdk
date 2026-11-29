@@ -199,7 +199,7 @@ impl Contains<RuntimeCall> for IsIdentityCall {
 
 parameter_types! {
 	pub const Version: RuntimeVersion = VERSION;
-	pub const SS58Prefix: u8 = 42;
+	pub const CC58Prefix: u8 = 42;
 	/// Maximum length of a relay-chain block is up to 10 MiB.
 	pub BlockLength: frame_system::limits::BlockLength =
 		frame_system::limits::BlockLength::builder()
@@ -225,7 +225,7 @@ impl frame_system::Config for Runtime {
 	type AccountData = pallet_balances::AccountData<Balance>;
 	type SystemWeightInfo = weights::frame_system::WeightInfo<Runtime>;
 	type ExtensionsWeightInfo = weights::frame_system_extensions::WeightInfo<Runtime>;
-	type SS58Prefix = SS58Prefix;
+	type CC58Prefix = CC58Prefix;
 	type MaxConsumers = frame_support::traits::ConstU32<16>;
 	type MultiBlockMigrator = MultiBlockMigrations;
 	type SingleBlockMigrations = Migrations;

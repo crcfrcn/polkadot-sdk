@@ -42,7 +42,7 @@ pub enum Error {
 
 /// A helper implementation that can be used for `LocationToAccountApi` implementations.
 /// It is useful when you already have a `ConvertLocation<AccountId>` implementation and a default
-/// `Ss58Prefix`.
+/// `Cc58Prefix`.
 pub struct LocationToAccountHelper<AccountId, Conversion>(
 	core::marker::PhantomData<(AccountId, Conversion)>,
 );

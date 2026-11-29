@@ -247,7 +247,7 @@ fn test_create_with_properties() {
 			"--properties",
 			"isEthereum=false",
 			"--properties",
-			"ss58Prefix=42",
+			"cc58Prefix=42",
 			"default",
 		],
 	);

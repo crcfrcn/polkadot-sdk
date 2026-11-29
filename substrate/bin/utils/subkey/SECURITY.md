@@ -24,7 +24,7 @@ them access to your funds and to send transactions on your behalf.
 ☠️ If someone is asking for your **secret** phrase or **secret** seed, you can be **SURE** they are attempting to steal
 your funds.
 
-✅ It is however fine to share your **SS58 Address** as this is meant to be public information and is needed by anyone
+✅ It is however fine to share your **CC58 Address** as this is meant to be public information and is needed by anyone
 you want to be able to make transfer to or otherwise interact with your account. They will only ever need your **Public
 Address**.
 

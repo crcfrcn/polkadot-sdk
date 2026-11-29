@@ -24,7 +24,7 @@ use crate::{
 use alloc::vec;
 use frame_support::build_struct_json_patch;
 use serde_json::{json, to_string, Value};
-use sp_application_crypto::Ss58Codec;
+use sp_application_crypto::Cc58Codec;
 use sp_keyring::Sr25519Keyring;
 
 /// A demo preset with strings only.
@@ -80,7 +80,7 @@ fn preset_2() -> Value {
 fn preset_3() -> Value {
 	json!({
 		"bar": {
-			"initialAccount": Sr25519Keyring::Alice.public().to_ss58check(),
+			"initialAccount": Sr25519Keyring::Alice.public().to_cc58check(),
 		},
 		"foo": {
 			"someEnum": FooEnum::Data1(

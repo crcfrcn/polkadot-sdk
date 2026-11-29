@@ -1188,7 +1188,7 @@ mod mock {
 	);
 
 	parameter_types! {
-		pub const SS58Prefix: u8 = 42;
+		pub const CC58Prefix: u8 = 42;
 	}
 
 	#[derive_impl(frame_system::config_preludes::TestDefaultConfig)]

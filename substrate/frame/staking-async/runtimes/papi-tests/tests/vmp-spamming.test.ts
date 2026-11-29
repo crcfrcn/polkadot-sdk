@@ -2,7 +2,7 @@ import { test, expect } from "bun:test";
 import { Presets } from "../src";
 import { runPresetUntilLaunched } from "../src/cmd";
 import { Chain, EventOutcome, Observe, runTest, TestCase } from "../src/test-case";
-import { alice, aliceStash, deriveFrom, getApis, GlobalTimeout, logger, safeJsonStringify, ss58, type ApiDeclarations } from "../src/utils";
+import { alice, aliceStash, deriveFrom, getApis, GlobalTimeout, logger, safeJsonStringify, cc58, type ApiDeclarations } from "../src/utils";
 import { DEV_PHRASE } from "@polkadot-labs/hdkd-helpers";
 import { FixedSizeBinary, type PolkadotSigner, type TxCall, type TxCallData, type TypedApi } from "polkadot-api";
 import { parachain, rc } from "@polkadot-api/descriptors";
@@ -19,7 +19,7 @@ async function sendUp(api: TypedApi<typeof parachain>, count: number) {
 
 		const forceSetBalance = api.tx.Balances.force_set_balance({
 			new_free: endowment,
-			who: { type: "Id", value: ss58(account.publicKey) }
+			who: { type: "Id", value: cc58(account.publicKey) }
 		});
 
 		const xcm = api.tx.PolkadotXcm.teleport_assets({
@@ -67,7 +67,7 @@ async function sendUp(api: TypedApi<typeof parachain>, count: number) {
 			fee_asset_item: 0,
 		})
 		const dispatchAs = api.tx.Utility.dispatch_as({
-			as_origin: { type: "system", value: { type: "Signed", value: ss58(account.publicKey) } },
+			as_origin: { type: "system", value: { type: "Signed", value: cc58(account.publicKey) } },
 			call: xcm.decodedCall
 		});
 
@@ -108,7 +108,7 @@ async function sendDown(api: TypedApi<typeof rc>, count: number) {
 
 		const forceSetBalance = api.tx.Balances.force_set_balance({
 			new_free: endowment,
-			who: { type: "Id", value: ss58(account.publicKey) }
+			who: { type: "Id", value: cc58(account.publicKey) }
 		})
 
 		const xcm = api.tx.XcmPallet.teleport_assets({
@@ -156,7 +156,7 @@ async function sendDown(api: TypedApi<typeof rc>, count: number) {
 			fee_asset_item: 0,
 		})
 		const dispatchAs = api.tx.Utility.dispatch_as({
-			as_origin: { type: "system", value: { type: "Signed", value: ss58(account.publicKey) } },
+			as_origin: { type: "system", value: { type: "Signed", value: cc58(account.publicKey) } },
 			call: xcm.decodedCall
 		});
 		calls.push(forceSetBalance.decodedCall);

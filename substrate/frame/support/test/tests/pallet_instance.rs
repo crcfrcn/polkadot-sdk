@@ -321,7 +321,7 @@ impl frame_system::Config for Runtime {
 	type OnNewAccount = ();
 	type OnKilledAccount = ();
 	type SystemWeightInfo = ();
-	type SS58Prefix = ();
+	type CC58Prefix = ();
 	type OnSetCode = ();
 	type MaxConsumers = ConstU32<16>;
 }
@@ -777,7 +777,7 @@ fn metadata() {
 				docs: vec![],
 			},
 			PalletConstantMetadata {
-				name: "SS58Prefix",
+				name: "CC58Prefix",
 				ty: scale_info::meta_type::<u16>(),
 				value: vec![],
 				docs: vec![],

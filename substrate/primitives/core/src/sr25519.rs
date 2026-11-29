@@ -21,7 +21,7 @@
 //! for this to work.
 
 #[cfg(feature = "serde")]
-use crate::crypto::Ss58Codec;
+use crate::crypto::Cc58Codec;
 use crate::{
 	crypto::{CryptoBytes, DeriveError, DeriveJunction, Pair as TraitPair, SecretStringError},
 	proof_of_possession::NonAggregatable,
@@ -89,21 +89,21 @@ impl std::str::FromStr for Public {
 	type Err = crate::crypto::PublicError;
 
 	fn from_str(s: &str) -> Result<Self, Self::Err> {
-		Self::from_ss58check(s)
+		Self::from_cc58check(s)
 	}
 }
 
 #[cfg(feature = "std")]
 impl std::fmt::Display for Public {
 	fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-		write!(f, "{}", self.to_ss58check())
+		write!(f, "{}", self.to_cc58check())
 	}
 }
 
 impl core::fmt::Debug for Public {
 	#[cfg(feature = "std")]
 	fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-		let s = self.to_ss58check();
+		let s = self.to_cc58check();
 		write!(f, "{} ({}...)", crate::hexdisplay::HexDisplay::from(&self.0), &s[0..8])
 	}
 
@@ -119,7 +119,7 @@ impl Serialize for Public {
 	where
 		S: Serializer,
 	{
-		serializer.serialize_str(&self.to_ss58check())
+		serializer.serialize_str(&self.to_cc58check())
 	}
 }
 
@@ -129,7 +129,7 @@ impl<'de> Deserialize<'de> for Public {
 	where
 		D: Deserializer<'de>,
 	{
-		Public::from_ss58check(&String::deserialize(deserializer)?)
+		Public::from_cc58check(&String::deserialize(deserializer)?)
 			.map_err(|e| de::Error::custom(format!("{:?}", e)))
 	}
 }
@@ -603,7 +603,7 @@ pub mod vrf {
 mod tests {
 	use super::{vrf::*, *};
 	use crate::{
-		crypto::{Ss58Codec, VrfPublic, VrfSecret, DEV_ADDRESS, DEV_PHRASE},
+		crypto::{Cc58Codec, VrfPublic, VrfSecret, DEV_ADDRESS, DEV_PHRASE},
 		proof_of_possession::{ProofOfPossessionGenerator, ProofOfPossessionVerifier},
 		ByteArray as _,
 	};
@@ -802,12 +802,12 @@ mod tests {
 	}
 
 	#[test]
-	fn ss58check_roundtrip_works() {
+	fn cc58check_roundtrip_works() {
 		let (pair, _) = Pair::generate();
 		let public = pair.public();
-		let s = public.to_ss58check();
+		let s = public.to_cc58check();
 		println!("Correct: {}", s);
-		let cmp = Public::from_ss58check(&s).unwrap();
+		let cmp = Public::from_cc58check(&s).unwrap();
 		assert_eq!(cmp, public);
 	}
 

@@ -51,11 +51,11 @@ export function derivePubkeyFrom(d: string): string {
 	const miniSecret = entropyToMiniSecret(mnemonicToEntropy(DEV_PHRASE));
 	const derive = sr25519CreateDerive(miniSecret);
 	const keyPair = derive(d);
-	// Convert to SS58 address using Substrate format (42)
-	return ss58(keyPair.publicKey);
+	// Convert to CC58 address using Substrate format (42)
+	return cc58(keyPair.publicKey);
 }
 
-export function ss58(key: Uint8Array): string {
+export function cc58(key: Uint8Array): string {
 	return fromBufferToBase58(42)(key);
 }
 
@@ -282,7 +282,7 @@ export function createOwnershipProof(keys: SubstrateSessionKeys, owner: Uint8Arr
 	return proof;
 }
 
-/// Convert SS58 address to raw 32-byte AccountId.
+/// Convert CC58 address to raw 32-byte AccountId.
 /// This is a simplified version - for test accounts we can derive directly.
 export function accountIdBytes(derivationPath: string): Uint8Array {
 	const secret = entropyToMiniSecret(mnemonicToEntropy(DEV_PHRASE));

@@ -41,7 +41,7 @@ use alloc::{
 /// ```
 #[derive(Debug, PartialEq)]
 pub struct AddressUri<'a> {
-	/// Phrase, hexadecimal string, or ss58-compatible string.
+	/// Phrase, hexadecimal string, or cc58-compatible string.
 	pub phrase: Option<&'a str>,
 	/// Key derivation paths, ordered as in input string,
 	pub paths: Vec<&'a str>,

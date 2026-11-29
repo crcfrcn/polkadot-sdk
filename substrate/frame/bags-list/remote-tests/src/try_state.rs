@@ -49,7 +49,7 @@ pub async fn execute<Runtime, Block>(
 		.unwrap();
 
 	ext.execute_with(|| {
-		sp_core::crypto::set_default_ss58_version(Runtime::SS58Prefix::get().try_into().unwrap());
+		sp_core::crypto::set_default_cc58_version(Runtime::CC58Prefix::get().try_into().unwrap());
 
 		pallet_bags_list::Pallet::<Runtime, pallet_bags_list::Instance1>::do_try_state().unwrap();
 

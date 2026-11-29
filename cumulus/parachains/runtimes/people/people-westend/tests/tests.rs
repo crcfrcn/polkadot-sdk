@@ -25,7 +25,7 @@ use people_westend_runtime::{
 	Balances, Block, Executive, ExistentialDeposit, Runtime, RuntimeCall, RuntimeOrigin,
 	TxExtension, UncheckedExtrinsic,
 };
-use sp_core::crypto::Ss58Codec;
+use sp_core::crypto::Cc58Codec;
 use sp_keyring::Sr25519Keyring;
 use sp_runtime::{generic::Era, AccountId32, Either};
 use testnet_parachains_constants::westend::fee::WeightToFee;
