@@ -185,13 +185,15 @@ mod tests {
 
 	#[test]
 	fn generate_key_respects_network_override() {
-		let seed =
-			generate_key::<sr25519::Pair>("ab", Ss58AddressFormatRegistry::PolkadotAccount.into())
-				.unwrap();
+		let seed = generate_key::<sr25519::Pair>(
+			"ab",
+			Ss58AddressFormatRegistry::CitizenchainCnAccount.into(),
+		)
+		.unwrap();
 		assert!(sr25519::Pair::from_seed_slice(&array_bytes::hex2bytes_unchecked(&seed))
 			.unwrap()
 			.public()
-			.to_ss58check_with_version(Ss58AddressFormatRegistry::PolkadotAccount.into())
+			.to_ss58check_with_version(Ss58AddressFormatRegistry::CitizenchainCnAccount.into())
 			.contains("ab"));
 	}
 

@@ -29,7 +29,7 @@ use polkadot_service::{
 use pyroscope_pprofrs::{pprof_backend, PprofConfig};
 use sc_cli::SubstrateCli;
 use sc_network_types::PeerId;
-use sp_core::crypto::Ss58AddressFormatRegistry;
+use sp_core::crypto::{default_ss58_version, Ss58AddressFormat};
 use sp_keyring::Sr25519Keyring;
 
 pub use crate::error::Error;
@@ -197,14 +197,15 @@ impl SubstrateCli for Cli {
 }
 
 fn set_default_ss58_version(spec: &Box<dyn polkadot_service::ChainSpec>) {
-	let ss58_version = if spec.is_kusama() {
-		Ss58AddressFormatRegistry::KusamaAccount
-	} else if spec.is_westend() {
-		Ss58AddressFormatRegistry::SubstrateAccount
-	} else {
-		Ss58AddressFormatRegistry::PolkadotAccount
-	}
-	.into();
+	// Registry names belong to CC58; explicit chain properties still define the wire prefix.
+	let ss58_version = spec
+		.properties()
+		.get("ss58Format")
+		.and_then(|value| value.as_u64())
+		.and_then(|prefix| u16::try_from(prefix).ok())
+		.filter(|prefix| *prefix <= 16383)
+		.map(Ss58AddressFormat::custom)
+		.unwrap_or_else(default_ss58_version);
 
 	sp_core::crypto::set_default_ss58_version(ss58_version);
 }
