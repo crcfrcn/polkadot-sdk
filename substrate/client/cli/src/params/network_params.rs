@@ -209,8 +209,8 @@ impl NetworkParams {
 	) -> NetworkConfiguration {
 		let port = self.port.unwrap_or(default_listen_port);
 
-		// 默认监听地址统一使用 WSS（WebSocket Secure），
-		// 所有节点（验证者和非验证者）都使用同一套 WSS 协议。
+		// 默认监听地址统一使用 WSS（WebSocket Secure）， / The default listening address uses WSS (WebSocket Secure),
+		// 所有节点（验证者和非验证者）都使用同一套 WSS 协议。 / All nodes (verifiers and non-verifiers) use the same set of WSS protocols.
 		let listen_addresses = if self.listen_addr.is_empty() {
 			vec![
 				Multiaddr::empty()

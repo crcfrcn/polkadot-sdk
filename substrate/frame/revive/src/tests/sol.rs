@@ -898,7 +898,7 @@ fn execution_tracing_works() {
 	}
 }
 
-/// 内层不足一分的 CALL 失败可以被合约捕获，不能把失败子调用的钱转出去。
+/// 内层不足一分的 CALL 失败可以被合约捕获，不能把失败子调用的钱转出去。 / CALL failures of less than one point of the inner layer can be captured by the contract, and the money of the failed sub-call cannot be transferred out.
 #[test]
 fn native_internal_fractional_call_fails_without_reverting_successful_parent() {
 	use crate::tests::native_monetary as n;
@@ -906,7 +906,7 @@ fn native_internal_fractional_call_fails_without_reverting_successful_parent() {
 	use sp_core::U256;
 	n::externalities().execute_with(|| {
 		let beneficiary = n::address(&BOB);
-		// 外层写入一个存储值，再发出 1 个 EVM 单位的非法原生币 CALL，返回 CALL 状态。
+		// 外层写入一个存储值，再发出 1 个 EVM 单位的非法原生币 CALL，返回 CALL 状态。 / The outer layer writes a storage value, and then sends 1 EVM unit of illegal native currency CALL to return the CALL status.
 		let mut runtime =
 			vec![PUSH1, 42, PUSH1, 1, SSTORE, PUSH0, PUSH0, PUSH0, PUSH0, PUSH1, 1, PUSH20];
 		runtime.extend_from_slice(beneficiary.as_bytes());
@@ -931,7 +931,7 @@ fn native_internal_fractional_call_fails_without_reverting_successful_parent() {
 	});
 }
 
-/// 同次创建并终止的合约把真实余额（包括出资 ED）交给受益人，不配对销毁 ED。
+/// 同次创建并终止的合约把真实余额（包括出资 ED）交给受益人，不配对销毁 ED。 / The contract created and terminated at the same time gives the real balance (including the capital contribution ED) to the beneficiary, and the ED is destroyed without matching.
 #[test]
 fn native_same_transaction_termination_preserves_issuance() {
 	use crate::tests::native_monetary as n;
@@ -955,7 +955,7 @@ fn native_same_transaction_termination_preserves_issuance() {
 	});
 }
 
-/// 非整分 CREATE 在创建子账户前拒绝，父合约可捕获失败并保留自己的成功写入。
+/// 非整分 CREATE 在创建子账户前拒绝，父合约可捕获失败并保留自己的成功写入。 / Non-integr CREATE rejects before creating a sub-account, and the parent contract can capture failure and keep its own successful write.
 #[test]
 fn native_internal_fractional_create_never_funds_a_child_account() {
 	use crate::tests::native_monetary as n;
@@ -1010,7 +1010,7 @@ fn native_internal_fractional_create_never_funds_a_child_account() {
 	});
 }
 
-/// 合约向新原生账户支付整分时，ED 只能由发起者出资一次，值由合约余额支付。
+/// 合约向新原生账户支付整分时，ED 只能由发起者出资一次，值由合约余额支付。 / When the contract pays the whole minute to the new native account, ED can only be funded by the initiator once, and the value is paid by the contract balance.
 #[test]
 fn native_internal_integer_call_funds_new_recipient_without_issuance() {
 	use crate::tests::native_monetary as n;
@@ -1021,7 +1021,7 @@ fn native_internal_integer_call_funds_new_recipient_without_issuance() {
 		let account = <n::NativeTest as Config>::AddressMapper::to_account_id(&recipient);
 		n::System::inc_providers(&account);
 		assert_eq!(n::Balances::balance(&account), 0);
-		let mut runtime = vec![PUSH0, PUSH0, PUSH0, PUSH0, 0x67]; // PUSH8：精确的一分
+		let mut runtime = vec![PUSH0, PUSH0, PUSH0, PUSH0, 0x67]; // PUSH8：精确的一分 / PUSH8: accurate one point
 		runtime.extend_from_slice(&n::SCALE.to_be_bytes());
 		runtime.push(PUSH20);
 		runtime.extend_from_slice(recipient.as_bytes());

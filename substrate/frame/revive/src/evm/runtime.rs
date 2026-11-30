@@ -374,11 +374,11 @@ pub trait EthExtra {
 		}
 
 		if <Self::Config as Config>::StrictNativeBalance::get() {
-			// 已签交易必须使用唯一规范编码；解码器不能忽略尾随数据或非规范字段。
+			// 已签交易必须使用唯一规范编码；解码器不能忽略尾随数据或非规范字段。 / Signed transactions must use the single canonical encoding; decoders must not ignore trailing data or noncanonical fields.
 			if tx.signed_payload() != payload {
 				return Err(InvalidTransaction::Call);
 			}
-			// Ethereum交易只接受合法r、低s及0/1恢复位；不改变ecrecover预编译语义。
+			// Ethereum交易只接受合法r、低s及0/1恢复位；不改变ecrecover预编译语义。 / Ethereum transactions only accept legal r, low s and 0/1 recovery bits; do not change the pre-compiled semantics of ecrecover.
 			const ORDER: U256 = U256([
 				0xbfd25e8cd0364141,
 				0xbaaedce6af48a03b,
@@ -405,16 +405,16 @@ pub trait EthExtra {
 		})?;
 
 		let signer = <Self::Config as Config>::AddressMapper::to_fallback_account_id(&signer_addr);
-		// 原生路径保留签名中的金额上限，不能把展示用 base_fee 覆盖成授权上限。
+		// 原生路径保留签名中的金额上限，不能把展示用 base_fee 覆盖成授权上限。 / The native path retains the monetary cap in the signature; the display-only base_fee must not overwrite the authorized cap.
 		let base_fee = if <Self::Config as Config>::StrictNativeBalance::get() {
 			U256::MAX
 		} else {
 			<Pallet<Self::Config>>::evm_base_fee()
 		};
-		// 原生报价只能使用已验签恢复的账户，不能信任交易自报付款者。
+		// 原生报价只能使用已验签恢复的账户，不能信任交易自报付款者。 / Native fee quotes may use only the account recovered by successful signature verification; do not trust the payer claimed by transaction data.
 		let mut tx = GenericTransaction::from_signed(tx, base_fee, Some(signer_addr));
 		if <Self::Config as Config>::StrictNativeBalance::get() {
-			// 先验证签名价格足够且优先费不超过总上限，再使用固定实际价格；不收框架 tip。
+			// 先验证签名价格足够且优先费不超过总上限，再使用固定实际价格；不收框架 tip。 / First verify that the signed price is sufficient and the priority fee does not exceed the total cap, then use the fixed actual price; charge no framework tip.
 			tx.gas_price = Some(tx.native_gas_price::<Self::Config>()?);
 		}
 		let nonce: <Self::Config as frame_system::Config>::Nonce =
@@ -422,7 +422,7 @@ pub trait EthExtra {
 				log::debug!(target: LOG_TARGET, "Failed to convert nonce");
 				InvalidTransaction::Call
 			})?;
-		// CheckNonce上游在最大值会回绕到零；原生Ethereum入口先拒绝不可递增nonce。
+		// CheckNonce上游在最大值会回绕到零；原生Ethereum入口先拒绝不可递增nonce。 / Upstream CheckNonce wraps its maximum value to zero; the native Ethereum entry point first rejects a nonce that cannot be incremented.
 		if <Self::Config as Config>::StrictNativeBalance::get()
 			&& sp_runtime::traits::CheckedAdd::checked_add(&nonce, &sp_runtime::traits::One::one())
 				.is_none()
@@ -437,7 +437,7 @@ pub trait EthExtra {
 			payload.to_vec(),
 		))?;
 		if <Self::Config as Config>::StrictNativeBalance::get() {
-			// 核验阶段只读，实际费用仍由 Runtime 现有交易扩展单次扣取。
+			// 核验阶段只读，实际费用仍由 Runtime 现有交易扩展单次扣取。 / The verification stage is read-only, and the actual cost is still deducted from the existing transaction extension of Runtime.
 			<Self::Config as Config>::FeeInfo::native_validate(&signer, &call_info.call)?;
 		} else {
 			let storage_credit = <Self::Config as Config>::Currency::withdraw(

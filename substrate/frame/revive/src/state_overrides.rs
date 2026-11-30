@@ -46,7 +46,7 @@ use frame_support::traits::Get;
 use sp_core::{H160, U256};
 use sp_runtime::DispatchError;
 
-/// 在必定恢复的事务中应用覆盖并执行模拟，不能把余额 setter 暴露为持久写入。
+/// 在必定恢复的事务中应用覆盖并执行模拟，不能把余额 setter 暴露为持久写入。 / Apply overrides and run simulation inside a transaction guaranteed to restore state; do not expose balance setters as persistent writes.
 pub fn with_state_overrides<T: Config, R>(
 	overrides: StateOverrideSet,
 	call: impl FnOnce() -> Result<R, EthTransactError>,

@@ -703,7 +703,7 @@ impl<T: Config> EthTxInfo<T> {
 		consumed_deposit: &DepositOf<T>,
 	) -> SignedGas<T> {
 		if T::StrictNativeBalance::get() {
-			// 费用报价不参与资源消耗，也不因 ED 的扣回或退回改变 gas。
+			// 费用报价不参与资源消耗，也不因 ED 的扣回或退回改变 gas。 / The cost quotation does not participate in resource consumption, nor does it change gas due to the deduction or return of ED.
 			return SignedGas::from_weight(
 				&consumed_weight.saturating_add(self.extra_weight),
 				false,

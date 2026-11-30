@@ -329,13 +329,13 @@ pub mod pallet {
 		#[pallet::constant]
 		type NativeToEthRatio: Get<u64>;
 
-		/// 原生整单位策略：禁止 dust 和无来源 ED，Ethereum 执行必须绑定原生费用路由。
-		/// 此配置由 Runtime 类型固定，不能由交易、存储或治理临时切换。
+		/// 原生整单位策略：禁止 dust 和无来源 ED，Ethereum 执行必须绑定原生费用路由。 / Native whole-unit policy: prohibit dust and unfunded EDs; Ethereum execution must bind the native fee route.
+		/// 此配置由 Runtime 类型固定，不能由交易、存储或治理临时切换。 / The Runtime type fixes this configuration; transactions, storage, or governance cannot switch it temporarily.
 		#[pallet::constant]
 		type StrictNativeBalance: Get<bool>;
 
-		/// 生产接口按链制度选择：按资源收费使用 Info，现有原生制度使用 NativeInfo。
-		/// NativeInfo 的报价必须复用 Runtime 现有路由，实际收费器与交易扩展类型绑定。
+		/// 生产接口按链制度选择：按资源收费使用 Info，现有原生制度使用 NativeInfo。 / Production interface selection according to the chain system: use Info according to resource charges, and NativeInfo is used in the existing native system.
+		/// NativeInfo 的报价必须复用 Runtime 现有路由，实际收费器与交易扩展类型绑定。 / The quotation of NativeInfo must reuse the existing route of Runtime, and the actual toll collector is bound to the transaction extension type.
 		///
 		/// For mock runtimes that do not need to interact with any eth compat functionality
 		/// the default value of `()` will suffice.
@@ -661,7 +661,7 @@ pub mod pallet {
 		/// [`NativeDepositOf`] entries from a previously terminated contract that the deletion
 		/// queue has not yet drained.
 		PendingDepositCleanup = 0x43,
-		/// 原生制度收费适配尚未完成，禁止 Ethereum 执行或从手续费支付押金。
+		/// 原生制度收费适配未配置时，禁止 Ethereum 执行或从手续费支付押金。 / When native fee adaptation is not configured, Ethereum execution and funding deposits from transaction fees are prohibited.
 		NativeFeeNotConfigured = 0x44,
 		/// Benchmarking only error.
 		#[cfg(feature = "runtime-benchmarks")]
@@ -866,8 +866,8 @@ pub mod pallet {
 			BalanceWithDust::<BalanceOf<T>>::ensure_policy::<T>()
 				.expect("genesis monetary policy must be valid");
 			if T::StrictNativeBalance::get() {
-				// 原生 Genesis 是发行和资金真源；Revive 只验证，不能再次分配余额或 ED。
-				// 空配置不创建任何金额账户；有 EVM 账户时必须先有原生 pallet 出资。
+				// 原生 Genesis 是发行和资金真源；Revive 只验证，不能再次分配余额或 ED。 / Native Genesis is the source of truth for issuance and funding; Revive only validates and must not allocate balances or EDs again.
+				// 空配置不创建任何金额账户；有 EVM 账户时必须先有原生 pallet 出资。 / Empty configuration does not create any amount account; if you have an EVM account, you must first contribute to the original pallet.
 				if !self.accounts.is_empty() {
 					assert!(
 						T::Currency::total_balance(&Pallet::<T>::account_id())
@@ -1404,7 +1404,7 @@ pub mod pallet {
 			.into();
 			let info = T::FeeInfo::dispatch_info(&call);
 			let base_info = T::FeeInfo::base_dispatch_info(&mut call);
-			// 执行前捕获同一 Runtime 路由报价，收据不得在业务状态变化后重新定价。
+			// 执行前捕获同一 Runtime 路由报价，收据不得在业务状态变化后重新定价。 / Capture the quote from the same Runtime route before execution; receipts must not reprice it after business state changes.
 			let native_fee = if T::StrictNativeBalance::get() {
 				Some(
 					T::FeeInfo::native_quote(&signer, &call)
@@ -1497,7 +1497,7 @@ pub mod pallet {
 			.into();
 			let info = T::FeeInfo::dispatch_info(&call);
 			let base_info = T::FeeInfo::base_dispatch_info(&mut call);
-			// 成功与回滚都报告已授权的原生费，不根据实际执行量补扣或退费。
+			// 成功与回滚都报告已授权的原生费，不根据实际执行量补扣或退费。 / Report the authorized native fee on both success and rollback; do not charge extra or refund according to actual execution usage.
 			let native_fee = if T::StrictNativeBalance::get() {
 				Some(
 					T::FeeInfo::native_quote(&signer, &call)
@@ -1815,7 +1815,7 @@ fn dispatch_result<R>(
 }
 
 impl<T: Config> Pallet<T> {
-	/// 先验证已有金额状态，不能通过整分转账、零值或 setter 清理非法 dust。
+	/// 先验证已有金额状态，不能通过整分转账、零值或 setter 清理非法 dust。 / Validate existing monetary state first; whole-cent transfers, zero values, and setters must not clean up invalid dust.
 	pub(crate) fn ensure_clean_balance(address: &H160) -> DispatchResult {
 		if T::StrictNativeBalance::get()
 			&& AccountInfoOf::<T>::get(address).is_some_and(|info| info.dust != 0)
@@ -1879,7 +1879,7 @@ impl<T: Config> Pallet<T> {
 			if !T::StrictNativeBalance::get() {
 				return try_call();
 			}
-			// 执行及延后押金共同提交，任一失败都恢复本调用的临时状态。
+			// 执行及延后押金共同提交，任一失败都恢复本调用的临时状态。 / The execution and delayed deposit are submitted together, and any failure will be restored to the temporary state of this call.
 			with_transaction(|| {
 				let result = try_call();
 				if matches!(&result, Ok(ret) if !ret.did_revert()) {
@@ -2293,7 +2293,7 @@ impl<T: Config> Pallet<T> {
 
 		let base_fee = Self::evm_base_fee();
 		let effective_gas_price = if T::StrictNativeBalance::get() {
-			// 查询和签名共用费用上限校验；合法优先费不转换为框架 tip，报价仍使用原生规则。
+			// 查询和签名共用费用上限校验；合法优先费不转换为框架 tip，报价仍使用原生规则。 / Queries and signing share fee-cap validation; a valid priority fee does not become a framework tip, and quoting still follows native rules.
 			let price = tx
 				.native_gas_price::<T>()
 				.map_err(|err| EthTransactError::Message(format!("Invalid gas price: {err:?}")))?;
@@ -2320,7 +2320,7 @@ impl<T: Config> Pallet<T> {
 
 		// tx.into_call expects tx.gas_price to be the effective gas price
 		tx.gas_price = Some(effective_gas_price);
-		// 原生路径已验证优先费上限，模拟时不将其转换为框架tip；其它链保留上游归零规则。
+		// 原生路径已验证优先费上限，模拟时不将其转换为框架tip；其它链保留上游归零规则。 / The native path has verified the upper limit of the priority fee, and it is not converted to the framework tip when simulating; other chains retain the upstream zeroing rule.
 		tx.max_priority_fee_per_gas = Some(0.into());
 		if !T::StrictNativeBalance::get() && tx.max_fee_per_gas.is_none() {
 			tx.max_fee_per_gas = Some(effective_gas_price);
@@ -2359,7 +2359,7 @@ impl<T: Config> Pallet<T> {
 		// emulate transaction behavior
 		let fees = call_info.tx_fee.saturating_add(call_info.storage_deposit);
 		if T::StrictNativeBalance::get() {
-			// 模拟也复用真实付款入口，付款者可能与签名者不同；外层事务必定回滚。
+			// 模拟也复用真实付款入口，付款者可能与签名者不同；外层事务必定回滚。 / Simulation also reuses the real payment entry point; the payer may differ from the signer, and the outer transaction always rolls back.
 			if matches!(perform_balance_checks, Some(true)) {
 				T::FeeInfo::native_validate(&origin, &call_info.call)
 					.and_then(|_| T::FeeInfo::native_simulate_charge(&origin, &call_info.call))
@@ -2526,7 +2526,7 @@ impl<T: Config> Pallet<T> {
 		}
 
 		if T::StrictNativeBalance::get() {
-			// 估算同时覆盖资源需求及本笔业务费；两者取大，不能让钱包少授权。
+			// 估算同时覆盖资源需求及本笔业务费；两者取大，不能让钱包少授权。 / Estimation covers both resource requirements and this operation's business fee; take the larger value so the wallet cannot authorize too little.
 			let info = T::FeeInfo::dispatch_info(&call_info.call);
 			let total = total_weight
 				.saturating_add(T::BlockWeights::get().get(info.class).base_extrinsic)
@@ -2643,7 +2643,7 @@ impl<T: Config> Pallet<T> {
 		let balance_with_dust = BalanceWithDust::<BalanceOf<T>>::from_value::<T>(evm_value)?;
 		let (value, dust) = balance_with_dust.deconstruct();
 
-		// ED 是账本资金，溢出必须拒绝，禁止饱和后伪造余额。
+		// ED 是账本资金，溢出必须拒绝，禁止饱和后伪造余额。 / ED is ledger money: reject overflow instead of fabricating a balance through saturation.
 		let value = ed.checked_add(&value).ok_or(BalanceConversionError::Value)?;
 		Ok((value, dust))
 	}
@@ -2693,7 +2693,7 @@ impl<T: Config> Pallet<T> {
 
 	/// Get the base gas price.
 	pub fn evm_base_fee() -> U256 {
-		// 原生路径提供非零固定兼容价格，真实费用仍由 Runtime 业务路由决定。
+		// 原生路径提供非零固定兼容价格，真实费用仍由 Runtime 业务路由决定。 / The native path provides a non-zero fixed compatibility price, and the real cost is still determined by the Runtime business route.
 		if T::StrictNativeBalance::get() {
 			return evm::fees::native_gas_price::<T>();
 		}
@@ -2806,7 +2806,7 @@ impl<T: Config> Pallet<T> {
 		let value = value.into();
 		value.ensure_valid::<T>().expect("native monetary value must be valid");
 		let (value, dust) = value.deconstruct();
-		// u128 账本与 u64 倍率的乘积可精确装入 U256；不使用饱和换算。
+		// u128 账本与 u64 倍率的乘积可精确装入 U256；不使用饱和换算。 / The product of u128 ledger and u64 magnification can be accurately loaded into U256; saturation conversion is not used.
 		let value: U256 = value.into();
 		value
 			.checked_mul(T::NativeToEthRatio::get().into())

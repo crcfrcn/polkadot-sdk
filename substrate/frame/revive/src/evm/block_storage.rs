@@ -66,7 +66,7 @@ impl EthereumCallResult {
 	/// - `encoded_len`: The length of the encoded transaction in bytes
 	/// - `info`: Dispatch information used for fee computation
 	/// - `effective_gas_price`: The EVM gas price
-	/// - `native_fee`: 严格原生模式执行前由既有路由返回的业务费
+	/// - `native_fee`: 严格原生模式执行前由既有路由返回的业务费 / - `native_fee`: The service fee returned by the existing route before the strict native mode is executed
 	pub(crate) fn new<T: Config>(
 		signer: AccountIdOf<T>,
 		mut output: ContractResult<ExecReturnValue, BalanceOf<T>>,
@@ -76,7 +76,7 @@ impl EthereumCallResult {
 		effective_gas_price: U256,
 		native_fee: Option<BalanceOf<T>>,
 	) -> Self {
-		// 未配置现有收费路由时仍拒绝，不能靠空费用接口开放执行。
+		// 未配置现有收费路由时仍拒绝，不能靠空费用接口开放执行。 / Still reject execution when the existing fee route is unconfigured; an empty fee interface must not enable execution.
 		if T::StrictNativeBalance::get() && !T::FeeInfo::native_fee_enabled() {
 			return Self {
 				receipt_gas_info: ReceiptGasInfo::default(),
@@ -102,7 +102,7 @@ impl EthereumCallResult {
 
 		let result = dispatch_result(output.result, output.weight_consumed, base_call_weight);
 		if T::StrictNativeBalance::get() {
-			// 回执乘积严格等于执行前的原生业务费；不做舍入补扣，失败也不退费。
+			// 回执乘积严格等于执行前的原生业务费；不做舍入补扣，失败也不退费。 / The product of the receipt is strictly equal to the original business fee before the implementation; no rounding deduction is done, and no refund will be made if it fails.
 			let gas_used = native_fee
 				.ok_or(())
 				.and_then(|fee| super::fees::native_fee_to_gas::<T>(fee).map_err(|_| ()));

@@ -142,7 +142,7 @@ impl<Balance> BalanceWithDust<Balance> {
 		(self.value, self.dust)
 	}
 
-	/// 验证类型固定的货币策略；宽倍率不能进入只支持 u32 dust 的支付路径。
+	/// 验证类型固定的货币策略；宽倍率不能进入只支持 u32 dust 的支付路径。 / Validate the type-fixed currency policy; a wide scaling factor must not enter payment paths that support only u32 dust.
 	pub(crate) fn ensure_policy<T: Config>() -> Result<(), BalanceConversionError> {
 		let ratio = T::NativeToEthRatio::get();
 		if ratio == 0 {
@@ -162,7 +162,7 @@ impl<Balance> BalanceWithDust<Balance> {
 		Ok(())
 	}
 
-	/// 统一校验入口和写入处的金额；整单位模式下 dust 必须为零。
+	/// 统一校验入口和写入处的金额；整单位模式下 dust 必须为零。 / Verify the amount of the entrance and the write-in area uniformly; dust must be zero in the whole unit mode.
 	pub(crate) fn ensure_valid<T: Config>(&self) -> Result<(), BalanceConversionError> {
 		Self::ensure_policy::<T>()?;
 		if u64::from(self.dust) >= T::NativeToEthRatio::get()
@@ -173,14 +173,14 @@ impl<Balance> BalanceWithDust<Balance> {
 		Ok(())
 	}
 
-	/// 从原生余额和已有 dust 构造受检金额，不能静默清理异常状态。
+	/// 从原生余额和已有 dust 构造受检金额，不能静默清理异常状态。 / Construct a checked amount from the native balance and existing dust; do not silently clean up invalid state.
 	pub fn try_new<T: Config>(value: Balance, dust: u32) -> Result<Self, BalanceConversionError> {
 		let balance = Self { value, dust };
 		balance.ensure_valid::<T>()?;
 		Ok(balance)
 	}
 
-	/// 测试与基准的历史夹具入口；生产代码必须使用受检构造。
+	/// 测试与基准的历史夹具入口；生产代码必须使用受检构造。 / The historical fixtures entrance of the test and benchmark; the production code must use the inspected structure.
 	#[cfg(any(test, feature = "runtime-benchmarks"))]
 	pub fn new_unchecked<T: Config>(value: Balance, dust: u32) -> Self {
 		Self::try_new::<T>(value, dust).expect("fixture balance must obey native monetary policy")
@@ -196,7 +196,7 @@ impl<Balance> BalanceWithDust<Balance> {
 		}
 
 		let (quotient, remainder) = value.div_mod(T::NativeToEthRatio::get().into());
-		// 先检查余数，任何不足一个原生单位的金额都不能进入账本。
+		// 先检查余数，任何不足一个原生单位的金额都不能进入账本。 / Check the remainder first; no fractional native unit may enter the ledger.
 		if T::StrictNativeBalance::get() && !remainder.is_zero() {
 			return Err(BalanceConversionError::Dust);
 		}
@@ -464,7 +464,7 @@ impl<T: Config> ExecConfig<T> {
 	pub fn new_eth_tx(effective_gas_price: U256, encoded_len: u32, base_weight: Weight) -> Self {
 		Self {
 			bump_nonce: false,
-			// 原生费用由交易扩展处理，不能挪用费用信用额支付存储或 ED。
+			// 原生费用由交易扩展处理，不能挪用费用信用额支付存储或 ED。 / Transaction extensions handle native fees; do not divert fee credits to pay for storage or EDs.
 			collect_deposit_from_hold: if T::StrictNativeBalance::get()
 				&& <T::FeeInfo as crate::evm::fees::InfoT<T>>::native_fee_enabled()
 			{

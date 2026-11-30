@@ -375,7 +375,7 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 		Ok(())
 	}
 
-	/// 在调用方事务中删除旧分支，确保删除与替换块的插入一起提交或回滚。
+	/// 在调用方事务中删除旧分支，确保删除与替换块的插入一起提交或回滚。 / Delete the old branch in the caller transaction, and make sure that the deletion is submitted or rolled back with the insertion of the replacement block.
 	async fn remove_in_transaction(
 		&self,
 		block_mappings: &[BlockHashMap],
@@ -573,8 +573,8 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 		ethereum_hash: &H256,
 	) -> Result<(), ClientError> {
 		let block_map = BlockHashMap::new(block.hash(), *ethereum_hash);
-		// 先在缓存副本计算变更，持锁期间仅在事务提交成功后替换。
-		// 任一删除或插入失败均保留旧索引，重试不能把未落盘块当作已处理祖先。
+		// 先在缓存副本计算变更，持锁期间仅在事务提交成功后替换。 / Calculate the changes in the cache copy first, and replace them only after the transaction is successfully submitted during the lock.
+		// 任一删除或插入失败均保留旧索引，重试不能把未落盘块当作已处理祖先。 / The old index will be retained for any deletion or insertion failure, and the retry cannot treat the unfalled disk block as a processed ancestor.
 		let mut indexed = self.block_number_to_hashes.lock().await;
 		let mut updated = indexed.clone();
 		let to_remove = self.prune_blocks(block.number(), &block_map, &mut updated);
@@ -586,7 +586,7 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 		Ok(())
 	}
 
-	/// 只计算同高分叉及近期窗口裁剪；数据库和正式缓存由调用方在提交后更新。
+	/// 只计算同高分叉及近期窗口裁剪；数据库和正式缓存由调用方在提交后更新。 / Only calculate the same high fork and recent window cropping; the database and official cache are updated by the caller after submission.
 	fn prune_blocks(
 		&self,
 		block_number: SubstrateBlockNumber,
@@ -602,7 +602,7 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 
 				// Now loop through the blocks that were building on top of the old fork and remove
 				// them.
-				// 区块通知可能有缺口；不能在第一个缺口停止并留下旧分叉后代。
+				// 区块通知可能有缺口；不能在第一个缺口停止并留下旧分叉后代。 / The block notification may have a notch; it cannot stop at the first notch and leave the old fork offspring.
 				if let Some(next_block_number) = block_number.checked_add(1) {
 					to_remove
 						.extend(block_number_to_hash.split_off(&next_block_number).into_values());
@@ -644,7 +644,7 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 		Ok(())
 	}
 
-	/// 同一事务内核对幂等映射并写入收据，不能先单独提交旧分支删除。
+	/// 同一事务内核对幂等映射并写入收据，不能先单独提交旧分支删除。 / Check the idempotency mapping and write the receipt in the same transaction; do not separately commit deletion of the old branch first.
 	async fn insert_into_transaction(
 		&self,
 		block: &impl BlockInfo,
@@ -743,7 +743,7 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 		let latest_block = U256::from(self.block_provider.latest_block_number().await);
 		if self.keep_latest_n_blocks.is_some() {
 			let indexed = self.block_number_to_hashes.lock().await;
-			// 哈希查询也必须命中近期索引，不能把已裁剪或未知块伪装成无日志。
+			// 哈希查询也必须命中近期索引，不能把已裁剪或未知块伪装成无日志。 / Hash queries must also hit the recent index; do not present pruned or unknown blocks as blocks with no logs.
 			if let Some(hash) = filter.block_hash {
 				if !indexed.values().any(|block| block.ethereum_hash == hash) {
 					anyhow::bail!("Requested blockHash is outside the retained Ethereum index");
@@ -757,7 +757,7 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 						self.keep_latest_n_blocks.unwrap_or(1).saturating_sub(1),
 					))
 				});
-			// 最近索引以外的范围必须显式失败，不能将缺少历史索引伪装成空日志。
+			// 最近索引以外的范围必须显式失败，不能将缺少历史索引伪装成空日志。 / Explicitly fail for ranges outside the recent index; missing historical indices must not be disguised as empty logs.
 			if from_block.unwrap_or(latest_block) < first
 				|| to_block.unwrap_or(latest_block) < first
 			{
@@ -872,7 +872,7 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 			.fetch_all(&self.db_ctx.pool)
 			.await?;
 
-		// 单块订阅必须完整交付；Runtime 的块限额约束其大小，查询的范围限额不截断订阅。
+		// 单块订阅必须完整交付；Runtime 的块限额约束其大小，查询的范围限额不截断订阅。 / A single-block subscription must be delivered in full; the block limit of Runtime constrains its size, and the range limit of the query does not cut off the subscription.
 		Ok(logs)
 	}
 
@@ -953,7 +953,7 @@ impl<B: BlockInfoProvider> ReceiptProvider<B> {
 				return None;
 			},
 		};
-		// 按交易哈希查询只返回当前规范链回执，通知尚未处理时也不泄漏旧分叉结果。
+		// 按交易哈希查询只返回当前规范链回执，通知尚未处理时也不泄漏旧分叉结果。 / The query by transaction hash only returns the current standard chain receipt, and does not leak the old fork result when the notification has not been processed.
 		let canonical = self.block_provider.block_by_number(block.number()).await.ok()??;
 		if canonical.hash() != block.hash() {
 			return None;
@@ -1037,7 +1037,7 @@ mod tests {
 		let fork_eth = H256::repeat_byte(19);
 		let replayed_transaction = H256::repeat_byte(21);
 		let receipts = event_receipt(1, fork_eth, replayed_transaction);
-		// 在真实SQLite删除、日志插入、最终映射写入阶段分别失败，验证整块替换回滚。
+		// 在真实SQLite删除、日志插入、最终映射写入阶段分别失败，验证整块替换回滚。 / Inject failures during real SQLite deletion, log insertion, and final mapping writes to verify rollback of the entire block replacement.
 		for (operation, table) in
 			[("DELETE", "logs"), ("INSERT", "logs"), ("INSERT", "eth_to_substrate_blocks")]
 		{
@@ -1100,7 +1100,7 @@ mod tests {
 			.insert(&old, &event_receipt(1, old_eth, H256::repeat_byte(21)), &old_eth)
 			.await?;
 		let receipts = event_receipt(2, new_eth, H256::repeat_byte(22));
-		// 映射最后才写入；此处失败必须撤销此前的窗口删除、交易和日志插入。
+		// 映射最后才写入；此处失败必须撤销此前的窗口删除、交易和日志插入。 / The mapping is written at the end; failure here must revoke the previous window deletion, transaction and log insertion.
 		sqlx::query("CREATE TRIGGER reject_index_change BEFORE INSERT ON eth_to_substrate_blocks BEGIN SELECT RAISE(ABORT, 'injected index failure'); END")
 			.execute(&provider.db_ctx.pool).await?;
 		assert!(matches!(
@@ -1168,7 +1168,7 @@ mod tests {
 			.await
 			.is_err());
 		assert!(provider.logs(None, mock_resolve_block_number_with_latest(2)).await?.is_empty());
-		// 只给终点会隐含完整历史；裁剪后必须明确给出仍被保留的起点。
+		// 只给终点会隐含完整历史；裁剪后必须明确给出仍被保留的起点。 / Only giving the end point will imply the complete history; after cropping, the starting point that is still reserved must be clearly given.
 		assert!(provider
 			.logs(
 				Some(Filter {
@@ -1190,7 +1190,7 @@ mod tests {
 			)
 			.await?
 			.is_empty());
-		// 真实裁剪和从未登记的哈希均明确失败；保留的空日志块仍是成功查询。
+		// 真实裁剪和从未登记的哈希均明确失败；保留的空日志块仍是成功查询。 / Real cropping and unregistered hashes are clearly failed; the reserved empty log blocks are still successful queries.
 		let unknown_hash = H256::repeat_byte(5);
 		for hash in [old_hash, unknown_hash] {
 			let error = provider
@@ -1209,7 +1209,7 @@ mod tests {
 			)
 			.await?
 			.is_empty());
-		// 未启用近期裁剪的归档模式保留原有空结果合同。
+		// 未启用近期裁剪的归档模式保留原有空结果合同。 / The archive mode that has not been recently cropped will keep the original blank result contract.
 		let archive = provider.with_keep_latest(None);
 		assert!(archive
 			.logs(
@@ -1488,7 +1488,7 @@ mod tests {
 	#[sqlx::test]
 	async fn test_query_logs(pool: SqlitePool) -> anyhow::Result<()> {
 		let provider = setup_sqlite_provider(pool).await;
-		// 此查询夹具保留完整历史含创世块；历史裁剪拒绝由独立边界测试覆盖。
+		// 此查询夹具保留完整历史含创世块；历史裁剪拒绝由独立边界测试覆盖。 / This query fixture retains complete history including genesis; independent boundary tests cover rejection after historical pruning.
 		provider
 			.insert(
 				&MockBlockInfo { hash: H256::repeat_byte(0xff), number: 0 },

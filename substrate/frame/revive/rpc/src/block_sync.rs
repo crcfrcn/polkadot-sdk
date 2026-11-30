@@ -80,8 +80,8 @@ impl SyncCheckpoint {
 /// How often (in blocks) the backward sync checkpoints are persisted to the database.
 const BLOCK_INTERVAL: u32 = 128;
 
-/// 旧 Runtime 尚未导出 Revive API 时，只接受准确的缺方法错误作为历史边界。
-/// 网络、状态和已支持 Revive 后的执行错误不能被当作空 Ethereum 区块。
+/// 旧 Runtime 尚未导出 Revive API 时，只接受准确的缺方法错误作为历史边界。 / When the old Runtime has not exported the Revive API, it only accepts accurate missing method errors as the historical boundary.
+/// 网络、状态和已支持 Revive 后的执行错误不能被当作空 Ethereum 区块。 / Network failures, state failures, and execution errors after Revive support has been introduced must not be treated as empty Ethereum blocks.
 fn missing_eth_block_api(error: &ClientError) -> bool {
 	match error {
 		ClientError::SubxtError(Metadata(MetadataError::RuntimeMethodNotFound(name))) => {
@@ -97,7 +97,7 @@ fn missing_eth_block_api(error: &ClientError) -> bool {
 	}
 }
 
-/// 只跳过近期窗口开头连续的旧 Runtime 区块；一旦发现 Ethereum 区块，后续错误即失败。
+/// 只跳过近期窗口开头连续的旧 Runtime 区块；一旦发现 Ethereum 区块，后续错误即失败。 / Only skip the consecutive old Runtime blocks at the beginning of the recent window; once the Ethereum block is found, the subsequent error will fail.
 async fn scan_recent_evm_blocks<F, Fut>(
 	first: SubstrateBlockNumber,
 	best: SubstrateBlockNumber,
@@ -142,8 +142,8 @@ struct BackwardSyncRange {
 }
 
 impl Client {
-	/// 重启后按最佳链重新建立有限近期索引，链状态不可用时停止初始化。
-	/// 不改变节点修剪策略，不在空索引上宣称历史交易不存在。
+	/// 重启后按最佳链重新建立有限近期索引，链状态不可用时停止初始化。 / After restarting, re-establish a limited recent index according to the best chain, and stop initializing when the chain status is not available.
+	/// 不改变节点修剪策略，不在空索引上宣称历史交易不存在。 / Do not change the node trimming strategy and do not declare that historical transactions do not exist on the empty index.
 	pub(crate) async fn rebuild_recent_index(&self, keep_latest: usize) -> Result<(), ClientError> {
 		let best = self.block_provider().latest_block_number().await;
 		let first = best.saturating_sub((keep_latest - 1) as u32);
@@ -565,7 +565,7 @@ mod recent_runtime_upgrade_tests {
 		)))
 	}
 
-	// 使用真实 state RPC 错误转换，覆盖框架包装后的消息、代码与 data。
+	// 使用真实 state RPC 错误转换，覆盖框架包装后的消息、代码与 data。 / Use real state RPC error conversion to overwrite the message, code and data after the framework package.
 	fn wrapped_missing_api() -> ClientError {
 		let original = std::io::Error::other(
 			"Execution failed: Other: Exported method ReviveApi_eth_block is not found",

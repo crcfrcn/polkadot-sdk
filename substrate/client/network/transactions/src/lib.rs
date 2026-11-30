@@ -154,7 +154,7 @@ impl TransactionsHandlerPrototype {
 			vec![format!("/{}/transactions/1", protocol_id.as_ref()).into()],
 			MAX_TRANSACTIONS_SIZE,
 			None,
-			// CitizenChain 是开放链，必须允许 CitizenApp 的 smoldot 轻客户端建立交易通知流。
+			// CitizenChain 是开放链，必须允许 CitizenApp 的 smoldot 轻客户端建立交易通知流。 / CitizenChain is an open chain and must allow CitizenApp's smoldot light client to establish a transaction notification stream.
 			SetConfig {
 				in_peers: 25,
 				out_peers: 25,

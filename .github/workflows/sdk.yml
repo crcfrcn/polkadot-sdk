@@ -1,4 +1,4 @@
-# 回归和编译锁定的Polkadot SDK，维护构建缓存及所属运行记录。
+# 回归和编译锁定的Polkadot SDK，维护构建缓存及所属运行记录。 / Regression testing and compilation of pinned Polkadot SDK, maintain the construction cache and the running record.
 
 name: polkadot-sdk.sdk
 run-name: polkadot-sdk.sdk·${{ github.run_number }}

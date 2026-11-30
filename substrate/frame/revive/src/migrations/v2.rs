@@ -111,7 +111,7 @@ impl<T: Config> SteppedMigration for Migration<T> {
 		if T::StrictNativeBalance::get()
 			&& !frame_system::Pallet::<T>::account_exists(&Pallet::<T>::account_id())
 		{
-			// 禁止借历史升级补发 ED；资金准备不满足时明确失败。
+			// 禁止借历史升级补发 ED；资金准备不满足时明确失败。 / Do not mint additional EDs through historical upgrades; explicitly fail if funding requirements are unmet.
 			return Err(SteppedMigrationError::Failed);
 		}
 		if !frame_system::Pallet::<T>::account_exists(&Pallet::<T>::account_id()) {

@@ -103,7 +103,7 @@ pub(crate) fn transfer_with_dust<T: Config>(
 ) -> DispatchResult {
 	value.ensure_valid::<T>().map_err(|_| Error::<T>::BalanceConversionFailed)?;
 	let from_addr = <T::AddressMapper as AddressMapper<T>>::to_address(from);
-	// 写入处也检查双方状态，覆盖整数支付、自转账和零值提前返回。
+	// 写入处也检查双方状态，覆盖整数支付、自转账和零值提前返回。 / The writing office also checks the status of both parties, covering integer payment, self-transfer and zero value return in advance.
 	crate::Pallet::<T>::ensure_clean_balance(&from_addr)?;
 	crate::Pallet::<T>::ensure_clean_balance(&T::AddressMapper::to_address(to))?;
 	let mut from_info = AccountInfoOf::<T>::get(&from_addr).unwrap_or_default();

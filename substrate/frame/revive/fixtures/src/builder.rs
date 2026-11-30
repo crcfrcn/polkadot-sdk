@@ -127,7 +127,7 @@ pub fn create_cargo_toml<'a>(
 	let uapi_dep = cargo_toml["dependencies"]["uapi"].as_table_mut().unwrap();
 	let fixtures_dir = fixtures_dir.unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")));
 	let manifest_path = fixtures_dir.join("Cargo.toml");
-	// 使用父级准确Cargo及原锁离线解析，不从其它工具链或网络补齐来源。
+	// 使用父级准确Cargo及原锁离线解析，不从其它工具链或网络补齐来源。 / Use the parent-level accurate Cargo and original lockfile to parse offline, and do not complete the source from other tool chains or networks.
 	let cargo = env::var("CARGO").context("missing parent Cargo executable")?;
 	let metadata = MetadataCommand::new()
 		.cargo_path(&cargo)
@@ -184,7 +184,7 @@ pub fn create_cargo_toml<'a>(
 			);
 		}
 	}
-	// 生成工程直接依赖使用模板准确版本，不能在离线目录的多版本闭包中自行升级。
+	// 生成工程直接依赖使用模板准确版本，不能在离线目录的多版本闭包中自行升级。 / Direct dependencies of generated projects use the template's exact versions; do not select newer versions from a multiversion offline dependency closure.
 	for (_, dependency) in cargo_toml["dependencies"].as_table_mut().unwrap().iter_mut() {
 		if let Some(version) = dependency.get_mut("version") {
 			let exact = version.as_str().context("fixture dependency version must be text")?;
@@ -209,7 +209,7 @@ pub fn create_cargo_toml<'a>(
 	let cargo_toml = toml::to_string_pretty(&cargo_toml)?;
 	fs::write(output_dir.join("Cargo.toml"), cargo_toml.clone())
 		.with_context(|| format!("Failed to write {cargo_toml:?}"))?;
-	// 以原锁作为生成工程的解析种子；只允许增减本地包，不改变任何外部包坐标或摘要。
+	// 以原锁作为生成工程的解析种子；只允许增减本地包，不改变任何外部包坐标或摘要。 / Take the original lockfile as the parsing seed of the generation project; only add or subtract local packages, and do not change any external package coordinates or abstracts.
 	fs::write(output_dir.join("Cargo.lock"), &original_lock)?;
 	MetadataCommand::new()
 		.cargo_path(cargo)
@@ -238,7 +238,7 @@ fn assert_fixture_lock(original: &str, generated: &str) -> Result<()> {
 	Ok(())
 }
 
-// 子构建继承编译必要项，排除认证字段、注入器和父Cargo目标目录。
+// 子构建继承编译必要项，排除认证字段、注入器和父Cargo目标目录。 / Child builds inherit only compilation requirements, excluding authentication fields, injectors, and the parent Cargo target directory.
 fn fixture_environment(
 	input: impl Iterator<Item = (OsString, OsString)>,
 ) -> Vec<(OsString, OsString)> {

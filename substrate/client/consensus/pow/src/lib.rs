@@ -530,7 +530,7 @@ where
 				continue;
 			}
 
-			// 由调用方决定当前是否应创建区块，例如交易池为空时可跳过。
+			// 由调用方决定当前是否应创建区块，例如交易池为空时可跳过。 / It is up to the caller to decide whether to create a block at present. For example, you can skip it when the trading pool is empty.
 			if !should_propose() {
 				debug!(target: LOG_TARGET, "Skipping proposal: should_propose returned false.");
 				continue;

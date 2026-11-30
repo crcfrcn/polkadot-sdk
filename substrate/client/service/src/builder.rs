@@ -657,7 +657,7 @@ where
 		})
 	};
 
-	// 显式空端点保留进程内 RPC，但不创建明文网络监听；None 仍采用原默认端点。
+	// 显式空端点保留进程内 RPC，但不创建明文网络监听；None 仍采用原默认端点。 / The explicit empty endpoint retains the RPC in the process, but does not create plaintext network monitoring; None still uses the original default endpoint.
 	let (listen_addrs, rpc_server_handle) = if network_rpc_requested(config.rpc.addr.as_deref()) {
 		let rpc_api = gen_rpc_module()?;
 		let handle = start_rpc_servers(
@@ -679,7 +679,7 @@ where
 			.collect();
 		(addresses, Some(handle))
 	} else {
-		// 进程内模块的任务仍使用专属 Runtime，须与 TaskManager 一同存活。
+		// 进程内模块的任务仍使用专属 Runtime，须与 TaskManager 一同存活。 / The tasks of the in-process module still use exclusive Runtime and must survive with TaskManager.
 		task_manager.keep_alive(rpc_runtime);
 		(Vec::new(), None)
 	};
@@ -705,7 +705,7 @@ where
 	Ok(in_memory_rpc_handle)
 }
 
-/// 显式空列表是唯一关闭外部监听的配置；未设置时保持 SDK 原有回环默认值。
+/// 显式空列表是唯一关闭外部监听的配置；未设置时保持 SDK 原有回环默认值。 / The explicit empty list is the only configuration that turns off external monitoring; when it is not set, the original default value of SDK is maintained.
 fn network_rpc_requested<T>(endpoints: Option<&[T]>) -> bool {
 	!matches!(endpoints, Some([]))
 }

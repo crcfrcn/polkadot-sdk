@@ -734,7 +734,7 @@ fn code_upload_and_remove_with_pgas() {
 		});
 }
 
-/// 合约账户 ED 必须由付款人真实转入；没有资金时初始化不能补发。
+/// 合约账户 ED 必须由付款人真实转入；没有资金时初始化不能补发。 / The contract account ED must be transferred by the payer in real life; initialization cannot be reissued when there are no funds.
 #[test]
 fn native_ed_is_funded_and_never_minted_or_burned_by_backend() {
 	use crate::tests::native_monetary as n;
@@ -757,7 +757,7 @@ fn native_ed_is_funded_and_never_minted_or_burned_by_backend() {
 	});
 }
 
-/// 创建失败和押金不足必须恢复整次执行状态，不能留下 ED 或代码上传残留。
+/// 创建失败和押金不足必须恢复整次执行状态，不能留下 ED 或代码上传残留。 / Creation failure and insufficient deposit must be restored to the entire execution state, and ED or code upload residues must not be left.
 #[test]
 fn native_creation_failure_restores_balances_and_storage() {
 	use crate::tests::native_monetary as n;
@@ -773,7 +773,7 @@ fn native_creation_failure_restores_balances_and_storage() {
 	});
 }
 
-/// 即使直接调用 PGAS backend，也必须在第一次资产或原生写入前拒绝。
+/// 即使直接调用 PGAS backend，也必须在第一次资产或原生写入前拒绝。 / Even if PGAS backend is called directly, it must be rejected before the first asset or native write.
 #[test]
 fn native_policy_rejects_all_pgas_mutation_entries() {
 	use crate::tests::native_monetary as n;
@@ -841,7 +841,7 @@ fn native_policy_rejects_all_pgas_mutation_entries() {
 	});
 }
 
-/// 预先存在的 System 账户不能使新合约绕过真实 ED 出资。
+/// 预先存在的 System 账户不能使新合约绕过真实 ED 出资。 / Pre-existing System accounts cannot allow new contracts to bypass real ED funding.
 #[test]
 fn native_constructor_funds_system_only_account() {
 	use crate::tests::native_monetary as n;
@@ -869,13 +869,13 @@ fn native_constructor_funds_system_only_account() {
 	});
 }
 
-/// 执行完成后的延后押金不足，必须连同 ED、上传代码及合约状态一起恢复。
+/// 执行完成后的延后押金不足，必须连同 ED、上传代码及合约状态一起恢复。 / If the delayed deposit is insufficient after the execution is completed, it must be restored together with ED, upload code and contract status.
 #[test]
 fn native_postponed_deposit_failure_restores_entire_execution() {
 	use crate::tests::native_monetary as n;
 	n::externalities().execute_with(|| {
 		n::NativeDepositPerItem::set(1);
-		// 111分ED与2分代码押金可支付，剩余111分为ED，不够1分延后合约押金。
+		// 111分ED与2分代码押金可支付，剩余111分为ED，不够1分延后合约押金。 / 111 points ED and 2 points code deposit can be paid, the remaining 111 points ED, and the contract deposit is delayed if it is less than 1 point.
 		n::Balances::set_balance(&ALICE, 224);
 		let before = n::root();
 		let result = n::instantiate(n::initcode(&[0]), sp_core::U256::zero());

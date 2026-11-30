@@ -18,8 +18,8 @@
 
 //! Transport that serves as a common ground for all connections.
 //!
-//! 支持 WSS（WebSocket Secure）+ 自签 TLS 证书。
-//! TLS 层只负责传输加密，身份认证由 Noise 协议通过 peer ID 完成。
+//! 支持 WSS（WebSocket Secure）+ 自签 TLS 证书。 / Support WSS (WebSocket Secure) + self-signed TLS certificate.
+//! TLS 层只负责传输加密，身份认证由 Noise 协议通过 peer ID 完成。 / TLS provides transport encryption only; Noise authenticates identity through the peer ID.
 
 use either::Either;
 use libp2p::{
@@ -37,12 +37,12 @@ use std::time::Duration;
 #[allow(deprecated)]
 pub use libp2p::bandwidth::BandwidthSinks;
 
-/// 构建 P2P 传输层。
+/// 构建 P2P 传输层。 / Build the P2P transmission layer.
 ///
-/// 当提供 TLS 证书参数时，启用 WSS（WebSocket Secure）监听和拨号；
-/// 拨号端同时信任对方的自签证书（通过 `add_trust`），安全性由 Noise 层保证。
+/// 当提供 TLS 证书参数时，启用 WSS（WebSocket Secure）监听和拨号； / When TLS certificate parameters are provided, enable WSS (WebSocket Secure) listening and dialing;
+/// 拨号端通过自定义证书校验器接纳自签证书，并校验 TLS 握手签名；节点身份由 Noise 层验证。 / The dialer accepts self-signed certificates through a custom certificate verifier and verifies TLS handshake signatures; Noise verifies node identity.
 ///
-/// 当 `memory_only` 为 true 时，仅允许进程内通信（测试用）。
+/// 当 `memory_only` 为 true 时，仅允许进程内通信（测试用）。 / When `memory_only` is true, only in-process communication is allowed (for testing).
 #[allow(deprecated)]
 pub fn build_transport(
 	keypair: identity::Keypair,
@@ -50,7 +50,7 @@ pub fn build_transport(
 	tls_private_key_der: Option<Vec<u8>>,
 	tls_certificate_chain_der: Option<Vec<Vec<u8>>>,
 ) -> (Boxed<(PeerId, StreamMuxerBox)>, Arc<BandwidthSinks>) {
-	// 构建 TLS 配置（如果提供了证书参数）。
+	// 构建 TLS 配置（如果提供了证书参数）。 / Build a TLS configuration (if the certificate parameters are provided).
 	let tls_config = match (&tls_private_key_der, &tls_certificate_chain_der) {
 		(Some(key_der), Some(cert_chain_der)) if !cert_chain_der.is_empty() => {
 			let key = websocket::tls::PrivateKey::new(key_der.clone());
@@ -59,7 +59,7 @@ pub fn build_transport(
 				.map(|c| websocket::tls::Certificate::new(c.clone()))
 				.collect();
 
-			// 构建 TLS 服务端配置（监听 WSS）。
+			// 构建 TLS 服务端配置（监听 WSS）。 / Build TLS server configuration (listen to WSS).
 			let mut builder = websocket::tls::Config::builder();
 			if let Err(e) = builder.server(key, certs) {
 				log::warn!("TLS 服务端配置失败，回退到明文 WS: {e:?}");
@@ -67,8 +67,8 @@ pub fn build_transport(
 			} else {
 				let mut config = builder.finish();
 
-				// 自签证书不是节点身份真源；仍由 rustls provider 验证 CertificateVerify 签名，
-				// 后续 Noise 握手按 multiaddr 固定 peer ID 验证节点身份。
+				// 自签证书不是节点身份真源；仍由 rustls provider 验证 CertificateVerify 签名， / The self-visa is not the true source of node identity; it is still signed by rustls provider verification CertificateVerify,
+				// 后续 Noise 握手按 multiaddr 固定 peer ID 验证节点身份。 / Subsequent Noise handshake verifies the node identity by multiaddr fixed peer ID.
 				let provider = futures_rustls::rustls::crypto::ring::default_provider();
 				let verifier = NoiseAuthenticatedCertVerifier {
 					supported: provider.signature_verification_algorithms,
@@ -96,20 +96,20 @@ pub fn build_transport(
 		_ => None,
 	};
 
-	// 构建传输层基础。
+	// 构建传输层基础。 / Build the foundation of the transmission layer.
 	let transport = if !memory_only {
 		let tcp_config = tcp::Config::new().nodelay(true);
 		let tcp_trans = tcp::tokio::Transport::new(tcp_config.clone());
 		let dns_init = dns::tokio::Transport::system(tcp_trans);
 
 		Either::Left(if let Ok(dns) = dns_init {
-			// WSS/WS 传输：需要一个独立的 DNS transport 来解析 WSS 地址。
+			// WSS/WS 传输：需要一个独立的 DNS transport 来解析 WSS 地址。 / WSS/WS transmission: An independent DNS transport is required to resolve the WSS address.
 			let tcp_trans = tcp::tokio::Transport::new(tcp_config);
 			let dns_for_wss = dns::tokio::Transport::system(tcp_trans)
 				.expect("same system_conf & resolver to work");
 			let mut ws_config = websocket::WsConfig::new(dns_for_wss);
 
-			// 如果有 TLS 配置，启用 WSS 监听和拨号。
+			// 如果有 TLS 配置，启用 WSS 监听和拨号。 / If there is a TLS configuration, enable WSS listening and dialing.
 			if let Some(tls) = tls_config {
 				ws_config.set_tls_config(tls);
 				log::info!("P2P 传输层已启用 WSS（WebSocket Secure）");
@@ -117,7 +117,7 @@ pub fn build_transport(
 
 			Either::Left(ws_config.or_transport(dns))
 		} else {
-			// DNS 不可用时回退到 TCP + WS（WSS 不可用）。
+			// DNS 不可用时回退到 TCP + WS（WSS 不可用）。 / Back to TCP + WS when DNS is not available (WSS is not available).
 			let tcp_trans = tcp::tokio::Transport::new(tcp_config.clone());
 			let desktop_trans = websocket::WsConfig::new(tcp_trans)
 				.or_transport(tcp::tokio::Transport::new(tcp_config));
@@ -143,7 +143,7 @@ pub fn build_transport(
 	transport.with_bandwidth_logging()
 }
 
-/// 接受持久化自签证书本身，但使用 rustls provider 校验 TLS 1.2/1.3 握手签名。
+/// 接受持久化自签证书本身，但使用 rustls provider 校验 TLS 1.2/1.3 握手签名。 / Accept the persisted self-signed certificate itself, but use the rustls provider to verify TLS 1.2 and TLS 1.3 handshake signatures.
 #[derive(Debug)]
 struct NoiseAuthenticatedCertVerifier {
 	supported: futures_rustls::rustls::crypto::WebPkiSupportedAlgorithms,

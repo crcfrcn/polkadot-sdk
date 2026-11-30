@@ -307,7 +307,7 @@ async fn verify_transactions_in_single_block(
 	Ok(())
 }
 
-/// 在真实混合区块中核对权重与追踪：Ethereum 哈希必须绑定原生执行位置，而非回执序号。
+/// 在真实混合区块中核对权重与追踪：Ethereum 哈希必须绑定原生执行位置，而非回执序号。 / Check the weight and tracking in real mixed blocks: Ethereum hash must bind the native execution location, not the receipt serial number.
 async fn verify_native_positions_for_ethereum_receipts(
 	client: &Arc<WsClient>,
 	block_number: U256,
@@ -3432,7 +3432,7 @@ async fn test_subscription_gap_filler_backfills_queued_range() -> anyhow::Result
 	Ok(())
 }
 
-/// 仅处理末端最佳块时，真实事件所在的缺失祖先也必须进入索引；重复通知不能重复日志。
+/// 仅处理末端最佳块时，真实事件所在的缺失祖先也必须进入索引；重复通知不能重复日志。 / Even when processing only the latest best block, index every missing ancestor containing real events; repeated notifications must not duplicate logs.
 async fn test_best_chain_backfills_nonempty_logs_and_is_idempotent() -> anyhow::Result<()> {
 	let rpc_client = Arc::new(SharedResources::client().await);
 	let (code, _) = pallet_revive_fixtures::compile_module_with_type(
@@ -3467,7 +3467,7 @@ async fn test_best_chain_backfills_nonempty_logs_and_is_idempotent() -> anyhow::
 		expected_logs.extend(receipt.logs);
 	}
 
-	// 测试客户端没有订阅，中间各块尚未写入；只给它最后一块模拟缺失最佳块通知。
+	// 测试客户端没有订阅，中间各块尚未写入；只给它最后一块模拟缺失最佳块通知。 / The test client has no subscription, and the middle blocks have not been written; only notify it of the last simulated missing best block.
 	let tip = sync_client.api().blocks().at_latest().await?;
 	assert!(U256::from(tip.number()) >= expected_logs.last().unwrap().block_number);
 	for number in common.number() + 1..=tip.number() {
@@ -3475,7 +3475,7 @@ async fn test_best_chain_backfills_nonempty_logs_and_is_idempotent() -> anyhow::
 		assert!(sync_client.receipt_provider().get_ethereum_hash(&block.hash()).await.is_none());
 	}
 	let indexed_tip = sync_client.process_best_chain(&tip).await?;
-	// 与生产订阅一致，成功写入祖先后才推进最佳块，供范围查询核验上界。
+	// 与生产订阅一致，成功写入祖先后才推进最佳块，供范围查询核验上界。 / Consistent with the production subscription, the best block can only be promoted after successfully writing to the ancestor for the scope query verification upper boundary.
 	sync_client
 		.block_provider()
 		.update_latest(Arc::new(tip.clone()), crate::client::SubscriptionType::BestBlocks)

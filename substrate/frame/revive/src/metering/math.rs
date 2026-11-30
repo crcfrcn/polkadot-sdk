@@ -143,7 +143,7 @@ pub mod substrate_execution {
 						ratio.saturating_mul_int(weight_left.ref_time()),
 						ratio.saturating_mul_int(weight_left.proof_size()),
 					);
-					// 原生 ED 的资金预算不与资源 gas 挂钩，不能以 gas 改写余额要求。
+					// 原生 ED 的资金预算不与资源 gas 挂钩，不能以 gas 改写余额要求。 / The native ED funding budget is independent of resource gas; gas must not alter balance requirements.
 					let deposit_limit = if T::StrictNativeBalance::get() {
 						deposit_left
 					} else {

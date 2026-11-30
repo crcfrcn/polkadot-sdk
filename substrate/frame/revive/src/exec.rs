@@ -946,7 +946,7 @@ where
 		)?
 		.expect(FRAME_ALWAYS_EXISTS_ON_INSTANTIATE);
 		let address = T::AddressMapper::to_address(&stack.top_frame().account_id);
-		// 外层 CREATE 也属于本次创建集合，否则构造函数内的 SELFDESTRUCT 会被跳过。
+		// 外层 CREATE 也属于本次创建集合，否则构造函数内的 SELFDESTRUCT 会被跳过。 / THE OUTER LAYER CREATE ALSO BELONGS TO THIS CREATION COLLECTION, OTHERWISE SELFDESTRUCT IN THE CONSTRUCTOR WILL BE SKIPPED.
 		stack.first_frame.contracts_created.insert(stack.first_frame.account_id.clone());
 		let result = stack
 			.run(executable, input_data)
@@ -1065,7 +1065,7 @@ where
 		input_data: &[u8],
 		exec_config: &ExecConfig<T>,
 	) -> Result<Option<(Frame<T>, ExecutableOrPrecompile<T, E, Self>)>, ExecError> {
-		// 校验每个调用帧的金额，包含 delegate 和不实际转账的执行路径。
+		// 校验每个调用帧的金额，包含 delegate 和不实际转账的执行路径。 / Check the amount of each call frame, including the execution path of delegate and non-actual transfer.
 		BalanceWithDust::<BalanceOf<T>>::from_value::<T>(value_transferred)
 			.map_err(|_| Error::<T>::BalanceConversionFailed)?;
 		let (account_id, contract_info, executable, delegate, entry_point) = match frame_args {
@@ -1329,7 +1329,7 @@ where
 			// constructor.
 			if entry_point == ExportedFunction::Constructor {
 				if T::StrictNativeBalance::get() {
-					// System provider 可能来自其他模块；是否出资只认原生账本。
+					// System provider 可能来自其他模块；是否出资只认原生账本。 / System provider may come from other modules; whether to contribute capital only recognizes the native ledger.
 					if T::Currency::total_balance(account_id).is_zero() {
 						Self::fund_ed(
 							&self.origin,
@@ -1395,7 +1395,7 @@ where
 					|| (T::StrictNativeBalance::get()
 						&& T::Currency::total_balance(account_id) < T::Currency::minimum_balance()))
 			{
-				// 固定地址 WithInfo 预编译只初始化一次；严格模式必须由真实余额出资。
+				// 固定地址 WithInfo 预编译只初始化一次；严格模式必须由真实余额出资。 / Fixed address WithInfo precompilation is only initialized once; the strict mode must be funded by the real balance.
 				if T::StrictNativeBalance::get() {
 					ensure!(
 						T::Currency::total_balance(account_id).is_zero(),
@@ -1482,7 +1482,7 @@ where
 					let contract_info = frame.contract_info();
 					contract_info.code_hash = *module.code_hash();
 					<CodeInfo<T>>::increment_refcount(contract_info.code_hash)?;
-					// 构造函数 SELFDESTRUCT 先登记终止；返回代码存入后必须使用最终代码哈希。
+					// 构造函数 SELFDESTRUCT 先登记终止；返回代码存入后必须使用最终代码哈希。 / The constructor SELFDESTRUCT is registered and terminated first; the final code hash must be used after the return code is deposited.
 					if let Some(termination) =
 						frame.contracts_to_be_destroyed.get_mut(&frame.account_id)
 					{
@@ -1688,7 +1688,7 @@ where
 		}
 	}
 
-	/// 整单位账户的 ED 是现有资金的转移，不得铸造或挪用已收手续费。
+	/// 整单位账户的 ED 是现有资金的转移，不得铸造或挪用已收手续费。 / An ED for a whole-unit account transfers existing funds; do not mint it or divert collected transaction fees.
 	fn fund_ed<S: State>(
 		origin: &Origin<T>,
 		to: &T::AccountId,
@@ -1831,8 +1831,8 @@ where
 			// we added this consumer manually when instantiating
 			System::<T>::dec_consumers(&contract_account);
 
-			// 整单位模式保留真实出资的 ED，并在下方按账户余额转给受益人。
-			// 上游 dust 模式仍由对应 backend 清理其初始化余额。
+			// 整单位模式保留真实出资的 ED，并在下方按账户余额转给受益人。 / The whole unit model retains the ED of real capital and transfers it to the beneficiary according to the account balance below.
+			// 上游 dust 模式仍由对应 backend 清理其初始化余额。 / The upstream dust mode is still cleaned up by the corresponding backend.
 			T::Deposit::destroy_contract(contract_account)?;
 
 			// this is needed to:

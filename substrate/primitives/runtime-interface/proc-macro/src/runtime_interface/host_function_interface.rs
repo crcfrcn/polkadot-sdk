@@ -145,7 +145,7 @@ fn generate_extern_host_function(
 		#[doc = #doc_string]
 		pub fn #function ( #( #unpacked_args ),* ) #unpacked_return_value {
 			#[cfg_attr(target_arch = "riscv64", #crate_::polkavm::polkavm_import(abi = #crate_::polkavm::polkavm_abi))]
-			// 显式声明WASM宿主导入，兼容严格的未定义符号检查。
+			// 显式声明WASM宿主导入，兼容严格的未定义符号检查。 / The explicit declaration of WASM host import is compatible with strict undefined symbol checking.
 			#[cfg_attr(target_arch = "wasm32", link(wasm_import_module = "env"))]
 			extern "C" {
 				pub fn #ext_function (

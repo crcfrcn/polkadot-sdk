@@ -733,7 +733,7 @@ pub fn grandpa_peers_set_config<B: BlockT, N: NetworkBackend<B, <B as BlockT>::H
 		// Notifications reach ~256kiB in size at the time of writing on Kusama and Polkadot.
 		1024 * 1024,
 		None,
-		// CitizenChain 是开放链，必须允许 CitizenApp 的 smoldot 轻客户端建立 GRANDPA 通知流。
+		// CitizenChain 是开放链，必须允许 CitizenApp 的 smoldot 轻客户端建立 GRANDPA 通知流。 / CitizenChain is an open chain and must allow CitizenApp's smoldot light client to establish a GRANDPA notification stream.
 		sc_network::config::SetConfig {
 			in_peers: 25,
 			out_peers: 25,

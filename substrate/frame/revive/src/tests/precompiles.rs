@@ -139,7 +139,7 @@ impl<T: Config> Token<T> for MaxGasToken {
 	}
 }
 
-/// 零金额预编译调用也必须由明确付款人出资 ED，重复调用不能重复出资或增发。
+/// 零金额预编译调用也必须由明确付款人出资 ED，重复调用不能重复出资或增发。 / Zero-amount pre-compiled calls must also be funded by the clear payer ED, and repeated calls cannot be duplicated or additionally issued.
 #[test]
 fn native_precompile_ed_comes_from_payer_once() {
 	use crate::tests::native_monetary as n;
@@ -148,7 +148,7 @@ fn native_precompile_ed_comes_from_payer_once() {
 	n::externalities().execute_with(|| {
 		let dest = sp_core::H160(WithInfo::<n::NativeTest>::MATCHER.base_address());
 		let account = <n::NativeTest as Config>::AddressMapper::to_account_id(&dest);
-		// 已有 System provider 但无原生余额仍必须由 payer 出资。
+		// 已有 System provider 但无原生余额仍必须由 payer 出资。 / If there is a System provider but there is no native balance, it must still be funded by the payer.
 		n::System::inc_providers(&account);
 		assert_eq!(n::Balances::balance(&account), 0);
 		let payer = n::Balances::balance(&crate::tests::ALICE);

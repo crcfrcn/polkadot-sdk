@@ -45,7 +45,7 @@ impl<T: Config> Default for SignedGas<T> {
 }
 
 impl<T: Config> SignedGas<T> {
-	/// 原生路径按纯资源 Weight 计量，其他链保留其既有计量方式。
+	/// 原生路径按纯资源 Weight 计量，其他链保留其既有计量方式。 / The native path is measured by pure resource Weight, and other chains retain their existing measurement methods.
 	pub fn from_weight(weight: &frame_support::weights::Weight, average: bool) -> Self {
 		if T::StrictNativeBalance::get() {
 			Self::Positive(crate::evm::fees::resource_weight_to_gas::<T>(*weight).saturated_into())
@@ -85,7 +85,7 @@ impl<T: Config> SignedGas<T> {
 	/// through the next fee multiplier. Charges are treated as a positive numbers and refunds as
 	/// negative numbers.
 	pub fn from_adjusted_deposit_charge(deposit: &StorageDeposit<BalanceOf<T>>) -> Self {
-		// 原生费用不随存储资金变化；ED 和余额转移仍由余额及存储计量器检查。
+		// 原生费用不随存储资金变化；ED 和余额转移仍由余额及存储计量器检查。 / The original fee does not change with the storage funds; ED and balance transfer are still checked by the balance and storage meter.
 		if T::StrictNativeBalance::get() {
 			return Self::default();
 		}
@@ -129,7 +129,7 @@ impl<T: Config> SignedGas<T> {
 	/// with the next fee multiplier.
 	/// Returns None if the gas amount is negative.
 	pub fn to_adjusted_deposit_charge(&self) -> Option<BalanceOf<T>> {
-		// 资源 gas 不转换成可收费金额；原生 ED 资金仍受实际可用余额限制。
+		// 资源 gas 不转换成可收费金额；原生 ED 资金仍受实际可用余额限制。 / Resource gas is not converted into a chargeable amount; native ED funds are still limited by the actual available balance.
 		if T::StrictNativeBalance::get() {
 			return match self {
 				Positive(_) => Some(BalanceOf::<T>::max_value()),

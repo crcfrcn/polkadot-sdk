@@ -174,7 +174,7 @@ pub enum ClientError {
 	/// Ethereum block was not found.
 	#[error("Ethereum block not found")]
 	EthereumBlockNotFound,
-	/// 新 Runtime 已可查询，但尚未执行首个 Ethereum 出块钩子。
+	/// 新 Runtime 已可查询，但尚未执行首个 Ethereum 出块钩子。 / The new Runtime is available, but the first Ethereum block hook has not been executed.
 	#[error("Ethereum block has not been produced yet")]
 	EthereumBlockNotReady,
 	/// Receipt data length mismatch.
@@ -209,7 +209,7 @@ const REVERT_CODE: i32 = 3;
 
 const NOTIFIER_CAPACITY: usize = 16;
 
-/// 只有确切缺失的存储和完整默认值才能表示待首块；部分零值、错高或错哈希均失败。
+/// 只有确切缺失的存储和完整默认值才能表示待首块；部分零值、错高或错哈希均失败。 / Only the exact missing storage and complete default values can represent the first block; partial zero values, wrong high or wrong hashes all fail.
 pub(crate) fn validate_evm_block(
 	block: Block,
 	number: SubstrateBlockNumber,
@@ -227,8 +227,8 @@ pub(crate) fn validate_evm_block(
 	Ok(Some(block))
 }
 
-/// 最佳块通知可能跳过新分叉祖先；先完整校验父链，再交给调用方正序写入。
-/// 达到近期窗口仍未找到已索引父块时拒绝，不能把窗口边界当作共同祖先。
+/// 最佳块通知可能跳过新分叉祖先；先完整校验父链，再交给调用方正序写入。 / The best block notification may skip the new fork ancestor; first check the parent chain completely, and then give it to the call square order for writing.
+/// 达到近期窗口仍未找到已索引父块时拒绝，不能把窗口边界当作共同祖先。 / Reject the branch if no indexed parent has been found when the recent-window limit is reached; do not treat the window boundary as a common ancestor.
 async fn collect_best_chain<B, Info, Processed, Parent, ProcessedFuture, ParentFuture>(
 	block: B,
 	info: Info,
@@ -319,7 +319,7 @@ pub struct Client {
 	backfill_complete: Arc<AtomicBool>,
 	/// Queue for backfilling blocks missed during subscription reconnects.
 	subscription_gap_queue: SubscriptionGapQueue,
-	/// 经实际状态核实的无 Ethereum 区块前缀末端；不是已索引区块，也不写入哈希映射。
+	/// 经实际状态核实的无 Ethereum 区块前缀末端；不是已索引区块，也不写入哈希映射。 / The end of the prefix without Ethereum block verified by the actual status; it is not an indexed block and is not written to the hash mapping.
 	pre_evm_tip: Arc<Mutex<Option<SyncCheckpoint>>>,
 }
 
@@ -447,7 +447,7 @@ pub async fn connect(
 	Ok((api, rpc_client, rpc))
 }
 
-/// 只在宿主内调用原生 RPC；此模块必须保持私有，禁止从外部直接访问 Unsafe 方法。
+/// 只在宿主内调用原生 RPC；此模块必须保持私有，禁止从外部直接访问 Unsafe 方法。 / Invoke native RPC only inside the host; keep this module private and prohibit direct external access to Unsafe methods.
 struct InProcessRpc {
 	module: jsonrpsee::RpcModule<()>,
 }
@@ -455,7 +455,7 @@ struct InProcessRpc {
 type RawRpcValue = Box<serde_json::value::RawValue>;
 type TransportError = subxt::ext::subxt_rpcs::Error;
 
-/// 保留原生位置后再筛选 Ethereum payload；原生交易和 inherent 不占 Ethereum 序号。
+/// 保留原生位置后再筛选 Ethereum payload；原生交易和 inherent 不占 Ethereum 序号。 / Ethereum payload is screened after retaining the native position; native transactions and inherent do not occupy the Ethereum serial number.
 fn ethereum_payload_positions(
 	payloads: impl IntoIterator<Item = Option<Vec<u8>>>,
 ) -> Vec<(usize, H256)> {
@@ -469,7 +469,7 @@ fn ethereum_payload_positions(
 }
 
 fn decode_in_process_response(response: &str) -> Result<RawRpcValue, TransportError> {
-	// 官方响应逐字段解析原始 JSON，保留 null、大整数及错误 data；untagged 会丢失 RawValue 的原始输入。
+	// 官方响应逐字段解析原始 JSON，保留 null、大整数及错误 data；untagged 会丢失 RawValue 的原始输入。 / The official response parses the original JSON field by field, retaining null, large integers and error data; untagged will lose the original input of RawValue.
 	let response: jsonrpsee::types::Response<'_, RawRpcValue> =
 		serde_json::from_str(response).map_err(TransportError::Deserialization)?;
 	match response.payload {
@@ -483,7 +483,7 @@ fn decode_in_process_response(response: &str) -> Result<RawRpcValue, TransportEr
 	}
 }
 
-/// 接收器退出时注销官方原生订阅，避免每次重启泄漏服务端订阅任务。
+/// 接收器退出时注销官方原生订阅，避免每次重启泄漏服务端订阅任务。 / Log out of the official native subscription when the receiver exits to avoid leaking server subscription tasks every time you restart.
 struct InProcessSubscription {
 	receiver: tokio::sync::mpsc::Receiver<String>,
 	module: jsonrpsee::RpcModule<()>,
@@ -571,8 +571,8 @@ impl subxt::ext::subxt_rpcs::client::RpcClientT for InProcessRpc {
 }
 
 impl Client {
-	/// 在宿主节点进程内初始化官方 RPC，不创建网络连接、监听器或额外 Runtime。
-	/// SQLite 只保留近期块；宿主必须持有并运行返回的同步 Future，退出时一并取消。
+	/// 在宿主节点进程内初始化官方 RPC，不创建网络连接、监听器或额外 Runtime。 / Initialize the official RPC in the host node process without creating network connections, listeners or additional Runtime.
+	/// SQLite 只保留近期块；宿主必须持有并运行返回的同步 Future，退出时一并取消。 / SQLite retains only recent blocks; the host must retain and run the returned synchronization Future and cancel it on shutdown.
 	pub async fn from_in_process_rpc(
 		module: jsonrpsee::RpcModule<()>,
 		keep_latest: usize,
@@ -585,7 +585,7 @@ impl Client {
 		let api = OnlineClient::<SrcChainConfig>::from_rpc_client(rpc_client.clone()).await?;
 		let rpc = LegacyRpcMethods::<SrcChainConfig>::new(rpc_client.clone());
 		let block_provider = SubxtBlockInfoProvider::new(api.clone(), rpc.clone()).await?;
-		// 初始化时 safe/finalized 必须从真实最终链取得，不能暂时冒充 best。
+		// 初始化时 safe/finalized 必须从真实最终链取得，不能暂时冒充 best。 / When initializing, safe/finalized must be obtained from the real final chain, and cannot temporarily pretend to be best.
 		let finalized = rpc.chain_get_finalized_head().await?;
 		block_provider
 			.update_latest(
@@ -857,7 +857,7 @@ impl Client {
 		Ok((eth_block, receipt_infos))
 	}
 
-	/// 补齐最佳链祖先，复用既有同高分叉清理与幂等收据写入。
+	/// 补齐最佳链祖先，复用既有同高分叉清理与幂等收据写入。 / Fill in the best-chain ancestors, reusing the existing same-height fork cleanup and idempotent receipt writes.
 	pub(crate) async fn process_best_chain(
 		&self,
 		block: &SubstrateBlock,
@@ -903,7 +903,7 @@ impl Client {
 						Err(ClientError::EthereumBlockNotReady) => None,
 						Err(error) => return Err(error),
 					};
-					// 父链校验及全部索引写入成功后，才推进最佳块并发布通知。
+					// 父链校验及全部索引写入成功后，才推进最佳块并发布通知。 / Advance the best block and publish notifications only after parent-chain validation and every index write succeed.
 					self.block_provider.update_latest(Arc::new(block), subscription_type).await;
 
 					if let Some(eth_block) = eth_block {
@@ -1108,7 +1108,7 @@ impl Client {
 		Some(event.dispatch_info.weight.0)
 	}
 
-	/// Ethereum 回执序号与原生执行序号不同；权重及追踪按原生位置绑定同一已签名 payload。
+	/// Ethereum 回执序号与原生执行序号不同；权重及追踪按原生位置绑定同一已签名 payload。 / Ethereum receipt indices differ from native execution indices; bind weights and traces to the same signed payload at its native position.
 	async fn ethereum_extrinsic_positions(
 		&self,
 		block_hash: H256,
@@ -1386,7 +1386,7 @@ impl Client {
 		runtime_api.trace_call(transaction, config, state_overrides).await
 	}
 
-	/// 同一状态读取区块与本高度哈希；仅默认对象需再核对原始存储是否确实不存在。
+	/// 同一状态读取区块与本高度哈希；仅默认对象需再核对原始存储是否确实不存在。 / The same state reads the block and this height hash; only the default object needs to check whether the original storage does not exist.
 	async fn checked_evm_block(&self, block: &SubstrateBlock) -> Result<Option<Block>, ClientError> {
 		let runtime = self.runtime_api(block.hash());
 		let eth_block = runtime.eth_block().await?;
@@ -1564,7 +1564,7 @@ mod in_process_tests {
 			assert!(matches!(validate_evm_block(block.clone(), number, stored_hash, absent),
 				Err(ClientError::SyncBoundaryMismatch)));
 		}
-		// 真正的Ethereum创世块可以是0号，但哈希不能为零。
+		// 真正的Ethereum创世块可以是0号，但哈希不能为零。 / A genuine Ethereum genesis block may have block number 0, but its hash must not be zero.
 		let genesis = Block { hash, ..Default::default() };
 		assert!(validate_evm_block(genesis, 0, Some(hash), false).unwrap().is_some());
 	}
@@ -1587,7 +1587,7 @@ mod in_process_tests {
 
 	#[tokio::test]
 	async fn best_chain_includes_skipped_fork_parent_in_canonical_order() {
-		// 已索引 A1/A2，只收到 B3 通知；必须先写 B2，才能触发 A2 的同高分叉清理。
+		// 已索引 A1/A2，只收到 B3 通知；必须先写 B2，才能触发 A2 的同高分叉清理。 / A1/A2 has been indexed, and only B3 notifications have been received; B2 must be written first to trigger A2's high fork cleaning.
 		let a1 = H256::from_low_u64_be(1);
 		let a2 = H256::from_low_u64_be(2);
 		let b2 = (2, H256::from_low_u64_be(12), a1);
@@ -1655,7 +1655,7 @@ mod in_process_tests {
 
 	#[tokio::test]
 	async fn best_chain_requires_a_verified_boundary_within_the_recent_window() {
-		// 窗口恰满时允许已索引父块；再多一块必须拒绝，不能返回残缺的写入计划。
+		// 窗口恰满时允许已索引父块；再多一块必须拒绝，不能返回残缺的写入计划。 / An indexed parent is allowed exactly at the window limit; reject one block beyond it instead of returning an incomplete write plan.
 		let limit = crate::receipt_provider::MAX_CACHED_BLOCKS as u32;
 		let header = |number: u32| {
 			(
@@ -1699,7 +1699,7 @@ mod in_process_tests {
 
 	#[test]
 	fn mixed_transactions_keep_native_positions_for_weight_and_tracing() {
-		// 固定 Keccak 向量验证 payload 哈希，并证明筛选后不能把原生位置 1、3 改成 0、1。
+		// 固定 Keccak 向量验证 payload 哈希，并证明筛选后不能把原生位置 1、3 改成 0、1。 / Verify payload hashes with fixed Keccak vectors and prove that filtering cannot renumber native positions 1 and 3 as 0 and 1.
 		let positions =
 			ethereum_payload_positions([None, Some(b"abc".to_vec()), None, Some(vec![])]);
 		let abc: H256 = "0x4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45"
@@ -1715,7 +1715,7 @@ mod in_process_tests {
 
 	#[test]
 	fn response_decoder_preserves_raw_payload_and_error_data() {
-		// 数值不经过浮点或 Value 转换；缺项、重复字段和互斥字段继续拒绝。
+		// 数值不经过浮点或 Value 转换；缺项、重复字段和互斥字段继续拒绝。 / Do not pass numeric values through floating point or Value conversions; continue rejecting missing, duplicate, and mutually exclusive fields.
 		for raw in ["null", "18446744073709551616", "1e400", r#"{"items":[true,null,"x"]}"#] {
 			let response = format!(r#"{{"jsonrpc":"2.0","id":1,"result":{raw}}}"#);
 			assert_eq!(decode_in_process_response(&response).unwrap().get(), raw);

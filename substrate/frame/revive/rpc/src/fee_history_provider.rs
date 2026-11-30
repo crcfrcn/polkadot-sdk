@@ -199,7 +199,7 @@ async fn test_update_fee_history() {
 	assert_eq!(fee_history_result, expected_result);
 }
 
-/// 原生回执使用同一固定价格，业务费对应的 gas 汇总不能产生虚构优先费。
+/// 原生回执使用同一固定价格，业务费对应的 gas 汇总不能产生虚构优先费。 / Native receipts use the same fixed price; summing gas corresponding to business fees must not invent a priority fee.
 #[tokio::test]
 async fn native_receipts_keep_fee_history_base_price_and_zero_rewards() {
 	let price = U256::from(1_000_000_000u64);

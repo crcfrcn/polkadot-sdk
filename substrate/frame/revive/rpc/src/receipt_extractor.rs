@@ -314,7 +314,7 @@ impl ReceiptExtractor {
 			Some(from),
 		);
 
-		// 失败部署没有合约地址；不能把可预测地址当作已经创建的合约。
+		// 失败部署没有合约地址；不能把可预测地址当作已经创建的合约。 / A failed deployment has no contract address; a predictable address must not be treated as an already created contract.
 		let contract_address = if tx_info.to.is_none() && !reverted {
 			Some(create1(
 				&from,
@@ -413,7 +413,7 @@ impl ReceiptExtractor {
 				})
 			})
 			.collect::<Result<_, _>>()?;
-		// Ethereum 序号只计算 Ethereum 交易和日志，原生 extrinsic 与事件不占位。
+		// Ethereum 序号只计算 Ethereum 交易和日志，原生 extrinsic 与事件不占位。 / The Ethereum serial number only calculates Ethereum transactions and logs, and the native extrinsic and events do not occupy the place.
 		normalize_receipts(&mut receipts)?;
 		Ok(receipts)
 	}
@@ -461,7 +461,7 @@ impl ReceiptExtractor {
 		}
 	}
 
-	/// 按 Ethereum 交易序号取回执，完整重建该块以保留累计 gas 和块内日志序号。
+	/// 按 Ethereum 交易序号取回执，完整重建该块以保留累计 gas 和块内日志序号。 / Retrie the receipt according to the Ethereum transaction serial number, and rebuild the block completely to keep the cumulative gas and the log serial number in the block.
 	pub async fn extract_from_transaction(
 		&self,
 		block: &SubstrateBlock,
@@ -484,7 +484,7 @@ impl ReceiptExtractor {
 	}
 }
 
-/// 统一块回执口径，累计 gas 仅描述执行资源，不能参与原生制度收费。
+/// 统一块回执口径，累计 gas 仅描述执行资源，不能参与原生制度收费。 / Use a consistent block-receipt definition; cumulative gas describes execution resources only and must not determine native-policy fees.
 fn normalize_receipts(
 	receipts: &mut [(TransactionSigned, ReceiptInfo)],
 ) -> Result<(), ClientError> {

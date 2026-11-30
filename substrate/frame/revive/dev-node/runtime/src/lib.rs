@@ -369,7 +369,7 @@ impl pallet_revive::Config for Runtime {
 	type CodeHashLockupDepositPercent = CodeHashLockupDepositPercent;
 	type Balance = Balance;
 	type Currency = Balances;
-	// 仅扩大倍率接口；该上游链继续使用原有 dust 货币策略。
+	// 仅扩大倍率接口；该上游链继续使用原有 dust 货币策略。 / Only expand the magnification interface; the upstream chain continues to use the original dust currency strategy.
 	type StrictNativeBalance = frame_support::traits::ConstBool<false>;
 	type NativeToEthRatio = frame_support::traits::ConstU64<1_000_000>;
 	type UploadOrigin = EnsureSigned<Self::AccountId>;

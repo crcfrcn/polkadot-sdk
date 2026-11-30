@@ -62,7 +62,7 @@ pub enum CreateCallMode {
 }
 
 impl GenericTransaction {
-	/// 钱包价格和优先费仅表示授权上限；实际单次原生费用使用固定价格换算。
+	/// 钱包价格和优先费仅表示授权上限；实际单次原生费用使用固定价格换算。 / The wallet price and priority fee only indicate the upper limit of authorization; the actual single native fee is calculated by a fixed price.
 	pub(crate) fn native_gas_price<T: Config>(&self) -> Result<U256, InvalidTransaction> {
 		let price = super::fees::native_gas_price::<T>();
 		if let Some(cap) = self.max_fee_per_gas {
@@ -72,7 +72,7 @@ impl GenericTransaction {
 		} else if self.gas_price.is_some_and(|value| value < price)
 			|| self.max_priority_fee_per_gas.is_some_and(|tip| !tip.is_zero())
 		{
-			// 无价格的只读报价仍可用；非零优先费必须携带有效的总价格上限。
+			// 无价格的只读报价仍可用；非零优先费必须携带有效的总价格上限。 / Read-only quotations without price are still available; non-zero priority fees must carry a valid total price cap.
 			return Err(InvalidTransaction::Payment);
 		}
 		Ok(price)
@@ -84,7 +84,7 @@ impl GenericTransaction {
 		T: Config,
 		CallOf<T>: SetWeightLimit,
 	{
-		// 原生路径必须绑定真实费用路由，测试空实现不能打开入口。
+		// 原生路径必须绑定真实费用路由，测试空实现不能打开入口。 / The native path must bind the real fee route; an empty test implementation must not enable the entry point.
 		if T::StrictNativeBalance::get() && !T::FeeInfo::native_fee_enabled() {
 			return Err(InvalidTransaction::Payment);
 		}
@@ -93,12 +93,12 @@ impl GenericTransaction {
 		let is_dry_run = matches!(mode, CreateCallMode::DryRun);
 		let base_fee = <Pallet<T>>::evm_base_fee();
 		if T::StrictNativeBalance::get() {
-			// 所有转换入口均使用固定实际价格，包括已签交易的权重预检。
+			// 所有转换入口均使用固定实际价格，包括已签交易的权重预检。 / All conversion entrances use fixed actual prices, including the weight pre-check of signed transactions.
 			self.gas_price = Some(self.native_gas_price::<T>()?);
 		}
 
-		// 原生整单位策略必须携带准确ChainId，禁止无链签名跨链重放。
-		// 其他SDK链仍保留上游允许未保护Legacy交易的原行为。
+		// 原生整单位策略必须携带准确ChainId，禁止无链签名跨链重放。 / The native whole-unit policy must carry the exact ChainId; prohibit chainless signatures that permit cross-chain replay.
+		// 其他SDK链仍保留上游允许未保护Legacy交易的原行为。 / Other SDK chains still retain the original behavior that the upstream allows for unprotected Legacy transactions.
 		match (self.chain_id, self.r#type.as_ref()) {
 			(None, Some(super::Byte(TYPE_LEGACY))) if !T::StrictNativeBalance::get() => {},
 			(Some(chain_id), ..) => {
@@ -118,7 +118,7 @@ impl GenericTransaction {
 			return Err(InvalidTransaction::Call);
 		};
 
-		// 两种收费路径都提供非零价格；原生路径使用固定钱包费用刻度。
+		// 两种收费路径都提供非零价格；原生路径使用固定钱包费用刻度。 / Both charging paths provide non-zero prices; the native path uses a fixed wallet fee scale.
 		let Some(effective_gas_price) = self.gas_price else {
 			log::debug!(target: LOG_TARGET, "No gas_price provided.");
 			return Err(InvalidTransaction::Payment);
@@ -139,7 +139,7 @@ impl GenericTransaction {
 				// For dry runs, we need to ensure that the RLP encoding length is at least the
 				// length of the encoding of the actual transaction submitted later
 				let mut maximized_tx = self.clone();
-				// 原生查询也为签名费用上限字段预留最大编码长度。
+				// 原生查询也为签名费用上限字段预留最大编码长度。 / Native queries also reserve the maximum encoded length for the signed fee-cap field.
 				let maximized_base_fee = if T::StrictNativeBalance::get() {
 					U256::MAX
 				} else {
@@ -180,7 +180,7 @@ impl GenericTransaction {
 
 		let mut call = if let Some(dest) = self.to {
 			if dest == RUNTIME_PALLETS_ADDR {
-				// 原生制度禁止未经业务授权与唯一收费路由的包装派发。
+				// 原生制度禁止未经业务授权与唯一收费路由的包装派发。 / Native policy prohibits wrapped dispatch without business authorization and the sole fee route.
 				if T::StrictNativeBalance::get() {
 					return Err(InvalidTransaction::Call);
 				}
@@ -239,7 +239,7 @@ impl GenericTransaction {
 		};
 
 		if let Some(who) = native_signer {
-			// 资源预算仍受双维 Weight 约束；费用只由 Runtime 现有路由报价。
+			// 资源预算仍受双维 Weight 约束；费用只由 Runtime 现有路由报价。 / The resource budget is still constrained by the two-dimensional Weight; the cost is only quoted by the existing route of Runtime.
 			let resource_gas: u64 =
 				gas.try_into().map_err(|_| InvalidTransaction::ExhaustsResources)?;
 			let budget = super::fees::resource_gas_to_weight::<T>(resource_gas);
@@ -270,7 +270,7 @@ impl GenericTransaction {
 			let required = required
 				.checked_mul(T::NativeToEthRatio::get().into())
 				.ok_or(InvalidTransaction::Payment)?;
-			// 签名费用上限不能被估算或查询路径绕过。
+			// 签名费用上限不能被估算或查询路径绕过。 / Estimation and query paths must not bypass the signed fee cap.
 			if required > ceiling {
 				return Err(InvalidTransaction::Payment);
 			}

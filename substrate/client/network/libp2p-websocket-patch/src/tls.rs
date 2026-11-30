@@ -24,9 +24,9 @@ use std::{fmt, io, sync::Arc};
 /// TLS configuration.
 #[derive(Clone)]
 pub struct Config {
-    /// TLS 客户端连接器（拨号时使用）。公开以支持自定义证书验证策略。
+    /// TLS 客户端连接器（拨号时使用）。公开以支持自定义证书验证策略。 / TLS client connector (used when dialing). Public to support custom certificate verification policies.
     pub client: TlsConnector,
-    /// TLS 服务端接受器（监听时使用）。
+    /// TLS 服务端接受器（监听时使用）。 / TLS server receiver (used when listening).
     pub server: Option<TlsAcceptor>,
 }
 

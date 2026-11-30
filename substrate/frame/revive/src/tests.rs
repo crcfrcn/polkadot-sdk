@@ -738,8 +738,8 @@ fn ext_builder_with_genesis_config_works() {
 	});
 }
 
-/// 费用适配集成夹具：费用由独立 Runtime 路由决定，框架 Weight 费用为零、信用 hold 为 ()。
-/// 37 只是此 SDK 测试的任意费用，不定义任何产品的收费制度。
+/// 费用适配集成夹具：费用由独立 Runtime 路由决定，框架 Weight 费用为零、信用 hold 为 ()。 / Cost adaptation integrated fixtures: the cost is determined by the independent Runtime route, the frame Weight fee is zero, and the credit hold is ().
+/// 37 只是此 SDK 测试的任意费用，不定义任何产品的收费制度。 / 37 It's just an arbitrary fee for this SDK test, and does not define the charging system of any product.
 mod native_fees {
 	use super::*;
 	use crate::evm::runtime::EthExtra;
@@ -844,7 +844,7 @@ mod native_fees {
 			}
 		}
 	}
-	/// 故意使用与签名者不同的付款账户，验证 SDK 没有重新指定付款人。
+	/// 故意使用与签名者不同的付款账户，验证 SDK 没有重新指定付款人。 / Deliberately use a payer account different from the signer to verify that the SDK does not reassign the payer.
 	pub struct NativePolicy;
 	impl NativeFee<NativeTest> for NativePolicy {
 		type Charger = NativeCharge;
@@ -913,7 +913,7 @@ mod native_fees {
 			_: u128,
 			credit: Self::LiquidityInfo,
 		) -> Result<(), TransactionValidityError> {
-			// 任意执行结果均保留既有已扣费用，不能以 corrected fee=0 退回。
+			// 任意执行结果均保留既有已扣费用，不能以 corrected fee=0 退回。 / Retain fees already deducted for every execution outcome; corrected fee=0 must not trigger a refund.
 			drop(credit);
 			Ok(())
 		}
@@ -958,7 +958,7 @@ mod native_fees {
 			crate::evm::Account::default().sign_transaction(tx.try_into_unsigned().unwrap());
 		checked_payload(signed.signed_payload()).unwrap()
 	}
-	/// 使用生产UncheckedExtrinsic包装器核验真实RLP签名，不直接跳到转换助手。
+	/// 使用生产UncheckedExtrinsic包装器核验真实RLP签名，不直接跳到转换助手。 / Verify real RLP signatures through the production UncheckedExtrinsic wrapper rather than jumping directly to conversion helpers.
 	fn checked_payload(
 		payload: Vec<u8>,
 	) -> Result<
@@ -987,7 +987,7 @@ mod native_fees {
 			) => *encoded_len as usize,
 			_ => panic!("Ethereum call"),
 		};
-		// 真实交易扩展先扣一次，随后真实 REVM 执行，再运行扩展的 post_dispatch。
+		// 真实交易扩展先扣一次，随后真实 REVM 执行，再运行扩展的 post_dispatch。 / The real transaction extension is deducted once first, then the real REVM is executed, and then the extended post_dispatch is run.
 		let (pre, origin) = extra
 			.validate_and_prepare(RuntimeOrigin::signed(who), &call, &info, len, 0)
 			.unwrap();
@@ -1000,7 +1000,7 @@ mod native_fees {
 		Extra::post_dispatch(pre, &info, &mut post, len, &outcome).unwrap();
 		outcome
 	}
-	/// 验签和报价不写状态；gas 与框架报价都不能改变 Runtime 指定费用或付款者。
+	/// 验签和报价不写状态；gas 与框架报价都不能改变 Runtime 指定费用或付款者。 / Signature verification and quoting do not write state; neither gas nor framework quotes may change the Runtime-selected fee or payer.
 	#[test]
 	fn checking_is_read_only_and_quote_is_independent_of_resource_budget() {
 		ext().execute_with(|| {
@@ -1025,7 +1025,7 @@ mod native_fees {
 			}
 		});
 	}
-	/// 正常调用真实扣一次，确切付款者为 BOB；收据与 post_dispatch 不再补扣或退款。
+	/// 正常调用真实扣一次，确切付款者为 BOB；收据与 post_dispatch 不再补扣或退款。 / The normal call is really deducted once, and the exact payer is BOB; the receipt and post_dispatch will no longer be deducted or refunded.
 	#[test]
 	fn actual_execution_charges_existing_payer_once() {
 		ext().execute_with(|| {
@@ -1045,7 +1045,7 @@ mod native_fees {
 		});
 	}
 
-	/// Legacy、访问列表和钱包非零优先费的真实报价、签名及回执都只扣一次原生费。
+	/// Legacy、访问列表和钱包非零优先费的真实报价、签名及回执都只扣一次原生费。 / Real quotes, signatures, and receipts for legacy transactions, access-list transactions, and nonzero wallet priority fees all deduct the native fee exactly once.
 	#[test]
 	fn native_fee_estimate_and_eip1559_receipt_use_the_same_fixed_price() {
 		ext().execute_with(|| {
@@ -1109,7 +1109,7 @@ mod native_fees {
 		});
 	}
 
-	/// 费用限额、价格、优先费及转换边界在验签阶段拒绝，不能先扣费再失败。
+	/// 费用限额、价格、优先费及转换边界在验签阶段拒绝，不能先扣费再失败。 / Reject invalid fee caps, prices, priority fees, and conversion boundaries during signature verification; do not deduct fees before failing.
 	#[test]
 	fn native_fee_gas_price_and_signed_limit_boundaries_are_enforced() {
 		ext().execute_with(|| {
@@ -1132,7 +1132,7 @@ mod native_fees {
 				(price - 1, U256::zero(), 1_000_000_000u64),
 				(price * 2, price * 2 + 1, 1_000_000_000),
 				(price * 2, U256::zero(), (FEE * 10_000_000 - 1) as u64),
-				// 价格上限与gas相乘溢出仍是非法交易，不为接受钱包缓冲放宽整数边界。
+				// 价格上限与gas相乘溢出仍是非法交易，不为接受钱包缓冲放宽整数边界。 / Overflow when multiplying the price cap by gas still makes the transaction invalid; do not relax integer bounds to accommodate wallet buffers.
 				(U256::MAX, U256::MAX, 1_000_000_000),
 			] {
 				let mut generic = tx(Some(H160::repeat_byte(9)), vec![], gas);
@@ -1141,7 +1141,7 @@ mod native_fees {
 				generic.max_priority_fee_per_gas = Some(tip);
 				invalid.push(generic);
 			}
-			// 非零优先费缺少总上限必须在只读报价阶段拒绝；不得改成零再接受。
+			// 非零优先费缺少总上限必须在只读报价阶段拒绝；不得改成零再接受。 / Reject a nonzero priority fee without a total cap during read-only quoting; do not replace it with zero and accept the transaction.
 			let mut missing_cap = tx(Some(H160::repeat_byte(9)), vec![], 1_000_000_000);
 			missing_cap.max_priority_fee_per_gas = Some(U256::one());
 			assert!(Contracts::eth_estimate_gas(missing_cap, Default::default()).is_err());
@@ -1156,7 +1156,7 @@ mod native_fees {
 			}
 		});
 	}
-	/// 模拟使用相同收费器，余额、发行量、nonce、事件和全部存储最后都回滚。
+	/// 模拟使用相同收费器，余额、发行量、nonce、事件和全部存储最后都回滚。 / Simulate the use of the same toll collector, and the balance, circulation, nonce, event and all storage are rolled back at the end.
 	#[test]
 	fn simulation_has_no_persistent_state_or_issuance_change() {
 		ext().execute_with(|| {
@@ -1172,7 +1172,7 @@ mod native_fees {
 			assert_eq!(sp_io::storage::root(sp_runtime::StateVersion::V1), before);
 		});
 	}
-	/// 资源换算同时限制时间和证明大小，极小预算不能进入执行。
+	/// 资源换算同时限制时间和证明大小，极小预算不能进入执行。 / Resource conversion limits the time and the size of proof at the same time, and the very small budget cannot be implemented.
 	#[test]
 	fn resource_conversion_limits_both_weight_dimensions_without_changing_fee() {
 		ext().execute_with(|| {
@@ -1194,7 +1194,7 @@ mod native_fees {
 		});
 	}
 
-	/// 钱包上限不足、金额精度非法、资源超界、付款余额不足及未分类业务均拒绝。
+	/// 钱包上限不足、金额精度非法、资源超界、付款余额不足及未分类业务均拒绝。 / Insufficient upper limit of the wallet, illegal accuracy of the amount, over-boundary resources, insufficient payment balance and unclassified business will be rejected.
 	#[test]
 	fn invalid_payment_amount_resource_and_native_business_are_rejected() {
 		ext().execute_with(|| {
@@ -1225,7 +1225,7 @@ mod native_fees {
 			assert_eq!(sp_io::storage::root(sp_runtime::StateVersion::V1), before);
 		});
 	}
-	/// Ethereum地址直接进入原32字节账本；查询不创建映射、账户或余额。
+	/// Ethereum地址直接进入原32字节账本；查询不创建映射、账户或余额。 / The Ethereum address directly enters the original 32-byte ledger; the query does not create mapping, account or balance.
 	#[test]
 	fn ethereum_account_mapping_is_stateless_and_does_not_take_native_control() {
 		ext().execute_with(|| {
@@ -1250,7 +1250,7 @@ mod native_fees {
 		});
 	}
 
-	/// 三类真实签名均经生产包装器和交易扩展执行，不能用自报from接管账户。
+	/// 三类真实签名均经生产包装器和交易扩展执行，不能用自报from接管账户。 / All three types of real signatures are executed by production packaging and transaction extension, and cannot be self-reported from to take over the account.
 	#[test]
 	fn signed_transaction_types_use_recovered_sender_shared_nonce_and_one_fee() {
 		ext().execute_with(|| {
@@ -1287,7 +1287,7 @@ mod native_fees {
 		});
 	}
 
-	/// 错链、无链、nonce超界及未授权原生业务在核验阶段拒绝，全部状态保持不变。
+	/// 错链、无链、nonce超界及未授权原生业务在核验阶段拒绝，全部状态保持不变。 / Wrong chain, no chain, nonce transcendence and unauthorized native services are rejected in the verification stage, and all status remains unchanged.
 	#[test]
 	fn invalid_chain_nonce_and_native_dispatch_leave_state_unchanged() {
 		ext().execute_with(|| {
@@ -1318,7 +1318,7 @@ mod native_fees {
 		});
 	}
 
-	/// 高s变形仍能恢复同一地址，但交易入口必须拒绝；ECDSA恢复语义不变。
+	/// 高s变形仍能恢复同一地址，但交易入口必须拒绝；ECDSA恢复语义不变。 / High s deformation can still restore the same address, but the transaction entrance must be rejected; ECDSA restore semantics unchanged.
 	#[test]
 	fn invalid_signatures_encoding_and_unsupported_types_are_rejected() {
 		ext().execute_with(|| {
@@ -1376,7 +1376,7 @@ mod native_fees {
 		});
 	}
 
-	/// 已执行nonce不能再次付款或执行；未来nonce也不能提前prepare。
+	/// 已执行nonce不能再次付款或执行；未来nonce也不能提前prepare。 / The executed nonce cannot be paid or executed again; the future nonce cannot be prepared in advance.
 	#[test]
 	fn replay_and_future_nonce_cannot_enter_prepare_or_charge_again() {
 		ext().execute_with(|| {
@@ -1422,7 +1422,7 @@ mod native_fees {
 		});
 	}
 
-	/// 官方来源扩展零字节编码；现有原生签名载荷和完整交易字节必须保持一致。
+	/// 官方来源扩展零字节编码；现有原生签名载荷和完整交易字节必须保持一致。 / The official source extends zero-byte encoding; the existing native signature payload and the complete transaction byte must be consistent.
 	#[test]
 	fn native_signed_payload_and_extrinsic_encoding_are_preserved() {
 		use sp_core::Pair;
@@ -1482,7 +1482,7 @@ mod native_fees {
 		});
 	}
 
-	/// 来源标记由Runtime代码设置，编码后重解码不能伪造EthTransaction权限。
+	/// 来源标记由Runtime代码设置，编码后重解码不能伪造EthTransaction权限。 / The source tag is set by the Runtime code, and the recoding after encoding cannot forge the EthTransaction permission.
 	#[test]
 	fn ethereum_origin_marker_cannot_be_forged_by_encoding() {
 		ext().execute_with(|| {
@@ -1509,7 +1509,7 @@ mod native_fees {
 		});
 	}
 
-	/// 真实合约 REVERT 与耗尽资源均回滚业务状态，交易费用仍只扣一次。
+	/// 真实合约 REVERT 与耗尽资源均回滚业务状态，交易费用仍只扣一次。 / Real contract REVERT and exhausted resources are rolled back in the business status, and the transaction fee is still only deducted once.
 	#[test]
 	fn revert_and_resource_exhaustion_keep_one_fee() {
 		for (runtime, expected_error) in [
@@ -1536,7 +1536,7 @@ mod native_fees {
 				let before = Balances::balance(&signer);
 				let mut generic = tx(Some(dest), vec![], 1_000_000_000);
 				generic.value = Some(native_monetary::SCALE.into());
-				// Ethereum外层保留成功以写收据，合约失败以确切事件记录；value必须回滚。
+				// Ethereum外层保留成功以写收据，合约失败以确切事件记录；value必须回滚。 / The outer layer of Ethereum is kept successfully to write a receipt, and the contract fails to record the exact event; value must be rolled back.
 				execute(generic).unwrap();
 				assert_eq!(Balances::balance(&BOB), 10_000 - FEE);
 				assert_eq!(Balances::balance(&signer), before);
@@ -1554,7 +1554,7 @@ mod native_fees {
 			});
 		}
 	}
-	/// 计时充足时，日志及不可变数据也必须受空间预算约束，拒绝不能留下状态或扣款。
+	/// 计时充足时，日志及不可变数据也必须受空间预算约束，拒绝不能留下状态或扣款。 / When the timing is sufficient, the log and immutable data must also be constrained by the space budget, and the refusal cannot leave the status or deduct the money.
 	#[test]
 	fn state_growth_exhausts_space_before_time() {
 		use crate::{
@@ -1597,7 +1597,7 @@ mod native_fees {
 		});
 	}
 
-	/// 空间限额随真实数据增长；上游非严格模式的资源值与时间测量值均保持原样。
+	/// 空间限额随真实数据增长；上游非严格模式的资源值与时间测量值均保持原样。 / The space limit increases with the real data; the resource value and time measurement value of the upstream non-strict mode remain the same.
 	#[test]
 	fn native_space_meter_preserves_non_native_and_measured_time() {
 		use crate::{metering::Token, vm::RuntimeCosts};
@@ -1624,7 +1624,7 @@ mod native_fees {
 	}
 }
 
-/// 与上游 dust/PGAS 夹具隔离的 u128 整单位 Runtime；只测试金额，Ethereum 收费入口关闭。
+/// 与上游 dust/PGAS 夹具隔离的 u128 整单位 Runtime；只测试金额，Ethereum 收费入口关闭。 / U128 whole unit Runtime isolated from upstream dust/PGAS fixtures; only test the amount, and the Ethereum charging entrance is closed.
 mod native_monetary {
 	use crate::{
 		AccountId32Mapper, AddressMapper, BalanceWithDust, Config, Error, ExecConfig,
@@ -1749,7 +1749,7 @@ mod native_monetary {
 		code
 	}
 
-	/// 覆盖零、分、元、ED 及 u128 上界，非法金额不得截断或舍入。
+	/// 覆盖零、分、元、ED 及 u128 上界，非法金额不得截断或舍入。 / Cover the upper bounds of zero, cent, yuan, ED and u128, and the illegal amount shall not be cut off or rounded.
 	#[test]
 	fn strict_conversion_is_exact_at_all_native_boundaries() {
 		externalities().execute_with(|| {
@@ -1778,7 +1778,7 @@ mod native_monetary {
 		});
 	}
 
-	/// 已有 dust、手工构造、整数支付、自转账、零值及 setter 均不得绕过底层检查。
+	/// 已有 dust、手工构造、整数支付、自转账、零值及 setter 均不得绕过底层检查。 / Dust, manual construction, integer payment, self-transfer, zero value and setter are not allowed to bypass the bottom check.
 	#[test]
 	fn strict_sinks_reject_dust_before_any_state_change() {
 		externalities().execute_with(|| {
@@ -1835,7 +1835,7 @@ mod native_monetary {
 		});
 	}
 
-	/// 不足一分在 bare 执行前拒绝，且源余额、发行量及完整状态均保持原值。
+	/// 不足一分在 bare 执行前拒绝，且源余额、发行量及完整状态均保持原值。 / Less than one point is rejected before bare execution, and the source balance, issuance and complete status are all maintained at the original value.
 	#[test]
 	fn bare_calls_validate_even_when_value_would_not_move() {
 		externalities().execute_with(|| {
@@ -1860,7 +1860,7 @@ mod native_monetary {
 		});
 	}
 
-	/// RPC 覆盖是必定恢复的模拟；部分覆盖失败不能留下前一个账户的改动。
+	/// RPC 覆盖是必定恢复的模拟；部分覆盖失败不能留下前一个账户的改动。 / RPC overlay is a simulation that must be restored; partial overlay failure cannot leave changes to the previous account.
 	#[test]
 	fn overrides_are_exact_and_always_ephemeral() {
 		use crate::evm::{StateOverride, StateOverrideSet};
@@ -1907,7 +1907,7 @@ mod native_monetary {
 		});
 	}
 
-	/// 制度收费未接入前，直接派发及交易解码不能绕过门禁，也不能补扣舍入差额。
+	/// 制度收费未接入前，直接派发及交易解码不能绕过门禁，也不能补扣舍入差额。 / Before the system fee is accessed, direct distribution and transaction decoding cannot bypass the access control, nor can the difference be deducted.
 	#[test]
 	fn ethereum_execution_fails_closed_without_native_fee_adapter() {
 		externalities().execute_with(|| {
@@ -1960,7 +1960,7 @@ mod native_monetary {
 		});
 	}
 
-	/// Genesis 只能核对已由原生账本出资的余额，不能追加分配或忽略非法金额。
+	/// Genesis 只能核对已由原生账本出资的余额，不能追加分配或忽略非法金额。 / Genesis can only check the balance that has been funded by the original ledger, and cannot additionally allocate or ignore illegal amounts.
 	#[test]
 	fn genesis_neither_mints_ed_nor_ignores_invalid_amounts() {
 		use frame_support::traits::BuildGenesisConfig;

@@ -1558,12 +1558,12 @@ wasmi = { opt-level = 3 }
 x25519-dalek = { opt-level = 3 }
 zeroize = { opt-level = 3 }
 
-# 本地 patch libp2p-websocket：公开 `tls::Config::client`，使自签 WSS 传输能够使用
-# rustls provider 校验 TLS 握手签名；节点身份仍由 Noise 固定 peer ID 验证。
+# 本地 patch libp2p-websocket：公开 `tls::Config::client`，使自签 WSS 传输能够使用 / Local patch libp2p-websocket: Public `tls::Config::client`, so that self-signed WSS transmission can be used
+# rustls provider 校验 TLS 握手签名；节点身份仍由 Noise 固定 peer ID 验证。 / The rustls provider verifies TLS handshake signatures; Noise still verifies node identity against the fixed peer ID.
 [patch.crates-io]
-# CC58 中国链地址注册表：固定组织维护的源码，保持 2027 与既有地址字节兼容。
+# CC58 中国链地址注册表：固定组织维护的源码，保持 2027 与既有地址字节兼容。 / CC58 China Chain Address Registry: Fix the source code maintained by the organization to keep 2027 compatible with the existing address bytes.
 cc58 = { git = "https://github.com/crcfrcn/cc58.git", rev = "20e1bc040416442663e528ce4294dd0f23e15356" }
 
 libp2p-websocket = { path = "substrate/client/network/libp2p-websocket-patch" }
-# RISC-V 夹具与原生闭包共用上游固定原子能力补丁；来源由正式声明及锁文件控制。
+# RISC-V 夹具与原生闭包共用上游固定原子能力补丁；来源由正式声明及锁文件控制。 / RISC-V fixtures and the native dependency closure share the pinned upstream atomics-support patch; the release declarations and lockfiles control its provenance.
 radium = { git = "https://github.com/paritytech/radium-0.7-fork.git", rev = "a5da15a15c90fd169d661d206cf0db592487f52b" }

@@ -693,10 +693,10 @@ pub struct NetworkConfiguration {
 	/// Networking backend used for P2P communication.
 	pub network_backend: NetworkBackendType,
 
-	/// WSS 自签证书私钥（DER 编码）。None 时使用明文 WS。
+	/// WSS 自签证书私钥（DER 编码）。None 时使用明文 WS。 / WSS self-visa private key (DER code). Use plaintext WS when None.
 	pub tls_private_key_der: Option<Vec<u8>>,
 
-	/// WSS 自签证书链（DER 编码）。None 时使用明文 WS。
+	/// WSS 自签证书链（DER 编码）。None 时使用明文 WS。 / WSS self-visa letter chain (DER code). Use plaintext WS when None.
 	pub tls_certificate_chain_der: Option<Vec<Vec<u8>>>,
 }
 
@@ -977,7 +977,7 @@ pub enum NetworkBackendType {
 
 	/// Use libp2p for P2P networking.
 	///
-	/// CitizenChain 默认使用 libp2p，以支持 WSS 自签证书传输。
+	/// CitizenChain 默认使用 libp2p，以支持 WSS 自签证书传输。 / CitizenChain uses libp2p by default to support WSS self-visa transfer.
 	#[default]
 	Libp2p,
 }

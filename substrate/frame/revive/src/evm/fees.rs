@@ -63,33 +63,33 @@ type CreditOf<T> = Credit<<T as frame_system::Config>::AccountId, <T as Config>:
 /// If either `P` or `Q` is zero.
 pub struct BlockRatioFee<const P: u128, const Q: u128, T, B>(PhantomData<(T, B)>);
 
-/// 按执行资源收费的 [`InfoT`] 实现；原生制度使用 [`NativeInfo`]。
+/// 按执行资源收费的 [`InfoT`] 实现；原生制度使用 [`NativeInfo`]。 / Implementation of [`InfoT`] charged according to the execution resources; the native system uses [`NativeInfo`].
 ///
 /// The reason for this type is to avoid coupling the rest of pallet_revive to
 /// pallet_transaction_payment. This way we bundle all the trait bounds in once place.
 pub struct Info<Address, Signature, Extra>(PhantomData<(Address, Signature, Extra)>);
 
-/// Runtime 提供的现有收费入口；SDK 不持有费率、分类、付款账户或分账公式。
+/// Runtime 提供的现有收费入口；SDK 不持有费率、分类、付款账户或分账公式。 / The existing fee entry provided by Runtime; SDK does not hold rates, classifications, payment accounts or split account formulas.
 ///
-/// 报价与余额校验必须只读，并与交易扩展实际调用的收费器使用同一条路由。
-/// 模拟扣款仅在调用方必定回滚的存储事务中执行，也必须复用该收费器。
+/// 报价与余额校验必须只读，并与交易扩展实际调用的收费器使用同一条路由。 / The quotation and balance verification must be read-only and use the same route as the toller actually called by the transaction extension.
+/// 模拟扣款仅在调用方必定回滚的存储事务中执行，也必须复用该收费器。 / Simulated deductions may run only within a caller-owned storage transaction guaranteed to roll back, and must reuse this same fee charger.
 pub trait NativeFee<T: Config + TxConfig>
 where
 	<T as SysConfig>::RuntimeCall: Dispatchable<Info = DispatchInfo, PostInfo = PostDispatchInfo>,
 {
-	/// 必须与 Runtime 交易支付扩展的实际收费器为同一类型。
+	/// 必须与 Runtime 交易支付扩展的实际收费器为同一类型。 / It must be the same type as the actual charger of the Runtime transaction payment extension.
 	type Charger: pallet_transaction_payment::OnChargeTransaction<T, Balance = BalanceOf<T>>;
-	/// 返回现有路由决定的费用；免费为零，未知或未授权业务必须拒绝。
+	/// 返回现有路由决定的费用；免费为零，未知或未授权业务必须拒绝。 / Return the fee selected by the existing route: zero for free operations; reject unknown or unauthorized business operations.
 	fn quote(
 		who: &T::AccountId,
 		call: &CallOf<T>,
 	) -> Result<BalanceOf<T>, sp_runtime::transaction_validity::InvalidTransaction>;
-	/// 检查现有路由指定的确切付款账户，不得默认改为 Ethereum 签名者。
+	/// 检查现有路由指定的确切付款账户，不得默认改为 Ethereum 签名者。 / Check the exact payer account selected by the existing route; do not silently substitute the Ethereum signer.
 	fn validate(
 		who: &T::AccountId,
 		call: &CallOf<T>,
 	) -> Result<(), sp_runtime::transaction_validity::InvalidTransaction>;
-	/// 在模拟事务内复用现有扣款入口；不得铸币模拟费用。
+	/// 在模拟事务内复用现有扣款入口；不得铸币模拟费用。 / Reuse the existing deduction entry point inside the simulation transaction; do not mint currency to simulate fees.
 	fn simulate_charge(
 		who: &T::AccountId,
 		call: &CallOf<T>,
@@ -116,9 +116,9 @@ where
 	}
 }
 
-/// 使用 Runtime 原生费用路由的生产接口，不依赖按 Weight 定价或费用 hold。
+/// 使用 Runtime 原生费用路由的生产接口，不依赖按 Weight 定价或费用 hold。 / The production interface using Runtime native cost routing does not rely on Weight pricing or fee hold.
 ///
-/// `E` 的交易扩展必须包含 Runtime 现有收费器，实际扣款只发生在 pre_dispatch。
+/// `E` 的交易扩展必须包含 Runtime 现有收费器，实际扣款只发生在 pre_dispatch。 / The transaction extension of `E` must include the existing collector of Runtime, and the actual deduction only occurs in pre_dispatch.
 pub struct NativeInfo<Address, Signature, Extra, Fee>(
 	PhantomData<(Address, Signature, Extra, Fee)>,
 );
@@ -127,12 +127,12 @@ pub struct NativeInfo<Address, Signature, Extra, Fee>(
 ///
 /// This trait is sealed. Use [`Info`] or [`NativeInfo`].
 pub trait InfoT<T: Config>: seal::Sealed {
-	/// 是否已配置独立于执行资源的原生收费接口；空实现不能打开生产入口。
+	/// 是否已配置独立于执行资源的原生收费接口；空实现不能打开生产入口。 / Whether a native fee interface independent of execution resources is configured; an empty implementation must not enable the production entry point.
 	fn native_fee_enabled() -> bool {
 		false
 	}
 
-	/// 复用 Runtime 现有只读报价。
+	/// 复用 Runtime 现有只读报价。 / Reuse the existing read-only quotation of Runtime.
 	fn native_quote(
 		_who: &T::AccountId,
 		_call: &CallOf<T>,
@@ -140,7 +140,7 @@ pub trait InfoT<T: Config>: seal::Sealed {
 		Err(sp_runtime::transaction_validity::InvalidTransaction::Payment)
 	}
 
-	/// 只读检查现有付款规则。
+	/// 只读检查现有付款规则。 / Read-only check the existing payment rules.
 	fn native_validate(
 		_who: &T::AccountId,
 		_call: &CallOf<T>,
@@ -148,7 +148,7 @@ pub trait InfoT<T: Config>: seal::Sealed {
 		Err(sp_runtime::transaction_validity::InvalidTransaction::Payment)
 	}
 
-	/// 仅供必定回滚的模拟事务使用。
+	/// 仅供必定回滚的模拟事务使用。 / Only for simulated transactions that must be rolled back.
 	fn native_simulate_charge(
 		_who: &T::AccountId,
 		_call: &CallOf<T>,
@@ -506,7 +506,7 @@ where
 		who: &<E::Config as SysConfig>::AccountId,
 		call: &CallOf<E::Config>,
 	) -> Result<BalanceOf<E::Config>, sp_runtime::transaction_validity::InvalidTransaction> {
-		// 禁止把 SDK 存储押金作为第二套收费制度；动态配置变化也必须拒绝。
+		// 禁止把 SDK 存储押金作为第二套收费制度；动态配置变化也必须拒绝。 / Do not use SDK storage deposits as a second fee policy; reject dynamic configuration changes as well.
 		if !<E::Config as Config>::StrictNativeBalance::get()
 			|| !<E::Config as Config>::DepositPerByte::get().is_zero()
 			|| !<E::Config as Config>::DepositPerItem::get().is_zero()
@@ -546,13 +546,13 @@ where
 	}
 }
 
-/// Ethereum 钱包使用的固定费用刻度；公民链为 1 gwei，不改变 Runtime 收费制度。
+/// Ethereum 钱包使用的固定费用刻度；公民链为 1 gwei，不改变 Runtime 收费制度。 / The fixed fee scale used by the Ethereum wallet; CitizenChain is 1 gwei, which does not change the Runtime charging system.
 pub fn native_gas_price<T: Config>() -> sp_core::U256 {
 	let ratio: sp_core::U256 = T::NativeToEthRatio::get().into();
 	(ratio / sp_core::U256::from(10_000_000u64)).max(sp_core::U256::one())
 }
 
-/// 把既有原生报价准确转换为回执 gas，拒绝余数、溢出及超出 Ethereum 限额。
+/// 把既有原生报价准确转换为回执 gas，拒绝余数、溢出及超出 Ethereum 限额。 / Convert the existing native fee quote exactly into receipt gas; reject remainders, overflow, and values beyond Ethereum limits.
 pub fn native_fee_to_gas<T: Config>(
 	fee: BalanceOf<T>,
 ) -> Result<u64, sp_runtime::transaction_validity::InvalidTransaction> {
@@ -568,7 +568,7 @@ pub fn native_fee_to_gas<T: Config>(
 	gas.try_into().map_err(|_| InvalidTransaction::ExhaustsResources)
 }
 
-/// 仅把执行 Weight 换成资源 gas，不读取金额、费率或费用乘数。
+/// 仅把执行 Weight 换成资源 gas，不读取金额、费率或费用乘数。 / Only replace the execution Weight with resource gas, and do not read the amount, rate or cost multiplier.
 pub fn resource_weight_to_gas<T: Config>(weight: Weight) -> u64 {
 	use crate::weights::WeightInfo;
 	let unit = T::WeightInfo::evm_opcode(1)
@@ -583,7 +583,7 @@ pub fn resource_weight_to_gas<T: Config>(weight: Weight) -> u64 {
 	ref_gas.max(proof_gas).min(u64::MAX as u128) as u64
 }
 
-/// 由资源 gas 得到保守的双维 Weight 上限，存储证明也受区块预算约束。
+/// 由资源 gas 得到保守的双维 Weight 上限，存储证明也受区块预算约束。 / The resource gas obtains a conservative two-dimensional Weight upper limit, and the storage certificate is also constrained by the block budget.
 pub fn resource_gas_to_weight<T: Config>(gas: u64) -> Weight {
 	use crate::weights::WeightInfo;
 	let unit = T::WeightInfo::evm_opcode(1)

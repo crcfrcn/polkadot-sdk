@@ -281,7 +281,7 @@ impl<T: Config> Token<T> for RuntimeCosts {
 					limits::EXTRA_EVENT_CHARGE_PER_BYTE.saturating_mul(len.into()).into(),
 					0,
 				))
-				// 整分链日志占用状态空间，计入资源上限；不进入制度费用公式。
+				// 整分链日志占用状态空间，计入资源上限；不进入制度费用公式。 / The whole chain log occupies the status space and is included in the upper limit of resources; it does not enter the system cost formula.
 				.saturating_add(if T::StrictNativeBalance::get() {
 					Weight::from_parts(0, u64::from(len).saturating_add(256))
 				} else {
@@ -344,7 +344,7 @@ impl<T: Config> Token<T> for RuntimeCosts {
 			EcdsaToEthAddress => T::WeightInfo::seal_ecdsa_to_eth_address(),
 			GetImmutableData(len) => T::WeightInfo::seal_get_immutable_data(len),
 			SetImmutableData(len) => T::WeightInfo::seal_set_immutable_data(len)
-				// 新数据与账户键同受空间预算约束；既有计时权重及非整分链保持原值。
+				// 新数据与账户键同受空间预算约束；既有计时权重及非整分链保持原值。 / New data and account keys are also constrained by the space budget; the existing timing weight and non-integral chain maintain the original value.
 				.saturating_add(if T::StrictNativeBalance::get() {
 					Weight::from_parts(
 						0,

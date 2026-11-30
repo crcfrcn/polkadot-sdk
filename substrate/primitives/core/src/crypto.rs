@@ -264,7 +264,7 @@ pub trait Cc58Codec: Sized + AsMut<[u8]> + AsRef<[u8]> + ByteArray {
 	#[cfg(feature = "serde")]
 	fn from_cc58check(s: &str) -> Result<Self, PublicError> {
 		Self::from_cc58check_with_version(s).and_then(|(result, format)| {
-			// 允许实现方通过统一过滤器接纳自定义 CC58 前缀。
+			// 允许实现方通过统一过滤器接纳自定义 CC58 前缀。 / Allow the implementer to accept the custom CC58 prefix through a unified filter.
 			if Self::format_is_allowed(format) {
 				Ok(result)
 			} else {
@@ -322,7 +322,7 @@ pub trait Cc58Codec: Sized + AsMut<[u8]> + AsRef<[u8]> + ByteArray {
 	#[cfg(feature = "std")]
 	fn from_string(s: &str) -> Result<Self, PublicError> {
 		Self::from_string_with_version(s).and_then(|(result, format)| {
-			// URI 解码与裸地址解码必须使用同一 CC58 格式过滤规则。
+			// URI 解码与裸地址解码必须使用同一 CC58 格式过滤规则。 / URI decoding and bare address decoding must use the same CC58 format filter rule.
 			if Self::format_is_allowed(format) {
 				Ok(result)
 			} else {
