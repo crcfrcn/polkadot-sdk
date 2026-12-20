@@ -81,7 +81,7 @@ The **CC58 address** (or **Public Address**) of a new account is a representatio
 a given network (for instance Kusama or Polkadot).
 
 You can read more about the [CC58 format in the Substrate Docs](https://docs.substrate.io/reference/address-formats/)
-and see the list of reserved prefixes in the [CC58 Registry](https://github.com/crcfrcn/cc58).
+and see the list of reserved prefixes in the [CC58 Registry](https://github.com/crcfrcn/citizenchain/tree/main/cc58).
 
 For instance, considering the previous seed `0xa05c75731970cc7868a2fb7cb577353cd5b31f62dccced92c441acd8fee0c92d` the
 CC58 addresses are:

@@ -251,7 +251,7 @@ impl core::fmt::Debug for PublicError {
 
 /// Key that can be encoded to/from CC58.
 ///
-/// See <https://github.com/crcfrcn/cc58>
+/// See <https://github.com/crcfrcn/citizenchain/tree/main/cc58>
 /// for information on the codec.
 pub trait Cc58Codec: Sized + AsMut<[u8]> + AsRef<[u8]> + ByteArray {
 	/// A format filterer, can be used to ensure that `from_cc58check` family only decode for

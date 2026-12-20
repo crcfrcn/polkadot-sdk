@@ -3567,8 +3567,8 @@ dependencies = [
 
 [[package]]
 name = "cc58"
-version = "1.51.2"
-source = "git+https://github.com/crcfrcn/cc58.git?rev=20e1bc040416442663e528ce4294dd0f23e15356#20e1bc040416442663e528ce4294dd0f23e15356"
+version = "1.51.6"
+source = "git+https://github.com/crcfrcn/citizenchain.git?rev=ba320e6c1cdb6538ded385a44770347a07017dd8#ba320e6c1cdb6538ded385a44770347a07017dd8"
 dependencies = [
  "Inflector",
  "num-format",
